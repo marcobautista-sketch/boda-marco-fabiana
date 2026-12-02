@@ -38,12 +38,12 @@
 
   /* ---------- Ilustraciones ---------- */
   const cache = new Map();
-  const paletaMed = ['#f3dcd7', '#dde8cf', '#f4e8cf', '#dde9ef'];
+  const paletaMed = ['#ffd3df', '#d4f0c8', '#ffe9a8', '#cfeafc', '#ffd9c7', '#e5d8ff'];
   const crear = clave => {
-    const [tipo, arg] = clave.split(':');
+    const [tipo, arg, arg2] = clave.split(':');
     switch (tipo) {
       case 'campo': return A.campo[arg]();
-      case 'ramo': return A.ramo(+arg);
+      case 'esquina': return A.esquina(+arg, arg2 !== '0');
       case 'ramita': return A.ramita(+arg);
       case 'ramitaLacre': return A.ramitaLacre();
       case 'corona': return A.corona(+arg);
@@ -87,18 +87,18 @@
     const ini = N.iniciales || [N.el?.[0] || '', N.ella?.[0] || ''];
     const corte = mitad === 'i' ? 'M0 0H52L46 28L56 50L45 72L51 100H0Z' : 'M52 0H100V100H51L45 72L56 50L46 28Z';
     const letras = (dx, dy, color, op) =>
-      `<g transform="translate(${dx} ${dy})" fill="${color}" fill-opacity="${op}" font-family="Pinyon Script, cursive" font-size="30" text-anchor="middle"><text x="35" y="62">${esc(ini[0])}</text><text x="66" y="62">${esc(ini[1])}</text></g>`;
+      `<g transform="translate(${dx} ${dy})" fill="${color}" fill-opacity="${op}" font-family="Great Vibes, cursive" font-size="32" text-anchor="middle"><text x="35" y="62">${esc(ini[0])}</text><text x="66" y="62">${esc(ini[1])}</text></g>`;
     return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs>
-      <radialGradient id="${id}-g" cx="36%" cy="30%" r="80%"><stop offset="0" stop-color="#f7d2cc"/><stop offset=".5" stop-color="#e3a19b"/><stop offset="1" stop-color="#c98580"/></radialGradient>
-      <filter id="${id}-s" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="2.5" stdDeviation="2.2" flood-color="#7a4a40" flood-opacity=".35"/></filter>
+      <radialGradient id="${id}-g" cx="36%" cy="30%" r="80%"><stop offset="0" stop-color="#ffb3c8"/><stop offset=".5" stop-color="#ec5a87"/><stop offset="1" stop-color="#c93466"/></radialGradient>
+      <filter id="${id}-s" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="2.5" stdDeviation="2.2" flood-color="#8a1f45" flood-opacity=".35"/></filter>
       ${mitad ? `<clipPath id="${id}-c"><path d="${corte}"/></clipPath>` : ''}
     </defs><g${mitad ? ` clip-path="url(#${id}-c)"` : ''}>
       <path d="${borde}" fill="url(#${id}-g)" filter="url(#${id}-s)"/>
-      <circle cx="50" cy="50" r="31" fill="none" stroke="#b46f6a" stroke-opacity=".5" stroke-width="2.6"/>
+      <circle cx="50" cy="50" r="31" fill="none" stroke="#a82352" stroke-opacity=".45" stroke-width="2.6"/>
       <circle cx="49.2" cy="49.2" r="31" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="1"/>
-      <circle cx="50" cy="50" r="27" fill="#d9918b" opacity=".3"/>
-      ${letras(0.8, 1, '#8e4f4b', 0.6)}${letras(0, 0, '#fdebe7', 0.95)}
-      <path d="M50 57.5s-4.2-2.6-4.2-5.6a2.2 2.2 0 0 1 4.2-1 2.2 2.2 0 0 1 4.2 1c0 3-4.2 5.6-4.2 5.6z" fill="#fdebe7" fill-opacity=".9"/>
+      <circle cx="50" cy="50" r="27" fill="#e04b7c" opacity=".3"/>
+      ${letras(0.8, 1, '#8a1f45', 0.55)}${letras(0, 0, '#ffe8ef', 0.97)}
+      <path d="M50 57.5s-4.2-2.6-4.2-5.6a2.2 2.2 0 0 1 4.2-1 2.2 2.2 0 0 1 4.2 1c0 3-4.2 5.6-4.2 5.6z" fill="#ffe8ef" fill-opacity=".95"/>
       <ellipse cx="34" cy="27" rx="12" ry="5" fill="#fff" opacity=".24" transform="rotate(-30 34 27)"/>
     </g></svg>`;
   };
@@ -107,7 +107,7 @@
   pintar($('#inicio'));
 
   /* ---------- Mariposas ---------- */
-  const COLORES_ALA = [['#f6dc92', '#f2c97a'], ['#f3c1bb', '#eaa7a2'], ['#d8cbef', '#c4b4e6'], ['#fff6e6', '#f4e3c4']];
+  const COLORES_ALA = [['#ffd23f', '#ffb020'], ['#ff8fb0', '#ff5c8a'], ['#7cc8ff', '#4fa8f0'], ['#ffb27a', '#ff8a4d'], ['#c6a8ff', '#a582f5']];
   const mariposaSVG = ([a, b]) => `<svg viewBox="-16 -13 32 26" aria-hidden="true">
     <g class="ala ala-i"><path d="M-1 -1C-6 -12 -15 -12 -14 -5C-13 0 -7 1 -1 0Z" fill="${a}"/><path d="M-1 1C-7 2 -12 7 -9 10C-6 12 -2 7 -1 2Z" fill="${b}"/><circle cx="-9" cy="-6" r="1.4" fill="#fff" opacity=".7"/></g>
     <g class="ala ala-d"><path d="M1 -1C6 -12 15 -12 14 -5C13 0 7 1 1 0Z" fill="${a}"/><path d="M1 1C7 2 12 7 9 10C6 12 2 7 1 2Z" fill="${b}"/><circle cx="9" cy="-6" r="1.4" fill="#fff" opacity=".7"/></g>
@@ -120,21 +120,29 @@
       const W = cont.clientWidth, H = cont.clientHeight;
       if (!W || !H) return;
       const r = A.azar(semilla);
+      let ruta = null;
       for (let i = 0; i < n; i++) {
         const m = document.createElement('div');
         m.className = 'mariposa';
         m.innerHTML = mariposaSVG(COLORES_ALA[(i + semilla) % COLORES_ALA.length]);
         m.querySelectorAll('.ala').forEach(a => { a.style.animationDuration = `${0.22 + r() * 0.12}s`; });
         cont.append(m);
-        const pts = [];
-        for (let k = 0; k < 7; k++) pts.push([W * (0.04 + r() * 0.9), H * (yMin + r() * (0.9 - yMin))]);
-        pts.push(pts[0]);
+        // de dos en dos: la segunda sigue a la primera, un poco desfasada
+        const enPareja = i % 2 === 1 && ruta;
+        const pts = enPareja ? ruta.map(([x, y]) => [x + 24 + r() * 10, y + 14 - r() * 20]) : [];
+        if (!enPareja) {
+          for (let k = 0; k < 7; k++) pts.push([W * (0.04 + r() * 0.9), H * (yMin + r() * (0.9 - yMin))]);
+          pts.push(pts[0]);
+          ruta = pts;
+        }
         const kf = pts.map((p, k) => {
           const sig = pts[Math.min(k + 1, pts.length - 1)];
           const dir = sig[0] < p[0] ? -1 : 1;
           return { transform: `translate(${p[0].toFixed(0)}px,${p[1].toFixed(0)}px) rotate(${(r() - 0.5) * 24}deg) scale(${(dir * escala).toFixed(2)},${escala})` };
         });
-        vuelos.push({ cont, anim: m.animate(kf, { duration: 16000 + r() * 9000, iterations: Infinity, easing: 'ease-in-out', delay: -r() * 8000 }) });
+        const dur = enPareja ? vuelos[vuelos.length - 1].dur : 15000 + r() * 8000;
+        const des = enPareja ? vuelos[vuelos.length - 1].des + 350 : -r() * 8000;
+        vuelos.push({ cont, dur, des, anim: m.animate(kf, { duration: dur, iterations: Infinity, easing: 'ease-in-out', delay: des }) });
       }
     };
     lanzar();
@@ -145,7 +153,7 @@
   const vigiaVuelo = 'IntersectionObserver' in window ? new IntersectionObserver(entradas => {
     entradas.forEach(e => vuelos.filter(v => v.cont === e.target).forEach(v => (e.isIntersecting ? v.anim.play() : v.anim.pause())));
   }) : null;
-  soltar($('#vuelo'), 3, 4);
+  soltar($('#vuelo'), 4, 4);
   soltar($('#vuelo-tarjeta'), 1, 9, 0.6, 0.5);
   if (vigiaVuelo) { vigiaVuelo.observe($('#vuelo')); vigiaVuelo.observe($('#vuelo-tarjeta')); }
 
@@ -166,16 +174,58 @@
     $('#tarjeta').style.transition = 'transform .9s cubic-bezier(.22,1,.36,1)';
   }
 
+  /* ---------- Pétalos que caen suaves sobre la portada ---------- */
+  const PETALO = c => `<svg viewBox="-8 -8 16 16"><path d="M0 -7C5 -5 6 3 0 7C-6 3 -5 -5 0 -7Z" fill="${c}"/><path d="M0 -5V5" stroke="#fff" stroke-width=".6" opacity=".5"/></svg>`;
+  const CORAZON = c => `<svg viewBox="0 0 24 22"><path d="M12 21C5 16.2 1.5 12.6 1.5 8.2 1.5 4.6 4.2 2 7.4 2c2 0 3.6 1 4.6 2.6C13 3 14.6 2 16.6 2c3.2 0 5.9 2.6 5.9 6.2 0 4.4-3.5 8-10.5 12.8Z" fill="${c}"/></svg>`;
+  const VIVOS = ['#ff8fb0', '#ff5c8a', '#ffc2d1', '#ffffff', '#ffb27a', '#ff7a7a'];
+  if (!quieto) {
+    const flotan = $('#flotan');
+    const r = A.azar(17);
+    const medir = () => flotan.style.setProperty('--h', `${flotan.clientHeight + 60}px`);
+    medir();
+    addEventListener('resize', medir);
+    for (let i = 0; i < 16; i++) {
+      const p = document.createElement('div');
+      p.className = 'pf';
+      p.innerHTML = i % 5 === 4 ? CORAZON(VIVOS[i % 3]) : PETALO(VIVOS[i % VIVOS.length]);
+      p.style.cssText = `--x:${Math.round(r() * 100)}vw;--dx:${Math.round((r() - 0.5) * 160)}px;--r:${Math.round((r() - 0.5) * 900)}deg;--t:${(10 + r() * 9).toFixed(1)}s;--d:${(-r() * 18).toFixed(1)}s;--s:${Math.round(10 + r() * 9)}px`;
+      flotan.append(p);
+    }
+  }
+
+  /* Ráfaga de corazones y pétalos desde un punto */
+  const rafaga = (x, y, n = 14) => {
+    if (quieto) return;
+    const cont = $('#petalos');
+    for (let i = 0; i < n; i++) {
+      const p = document.createElement('div');
+      p.className = 'petalo';
+      p.innerHTML = i % 3 ? CORAZON(VIVOS[i % 3]) : PETALO(VIVOS[(i + 2) % VIVOS.length]);
+      cont.append(p);
+      const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.4, d = 60 + Math.random() * 110, s = 0.6 + Math.random() * 0.9;
+      const dx = Math.cos(a) * d, dy = Math.sin(a) * d;
+      p.animate([
+        { transform: `translate(${x - 8}px,${y - 8}px) scale(.2) rotate(0deg)`, opacity: 1 },
+        { transform: `translate(${x - 8 + dx}px,${y - 8 + dy}px) scale(${s}) rotate(${(Math.random() - 0.5) * 90}deg)`, opacity: 1, offset: 0.55 },
+        { transform: `translate(${x - 8 + dx * 1.2}px,${y - 8 + dy + 70}px) scale(${s * 0.9}) rotate(${(Math.random() - 0.5) * 180}deg)`, opacity: 0 }
+      ], { duration: 1400 + Math.random() * 700, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' })
+        .finished.then(() => p.remove(), () => p.remove());
+    }
+  };
+  $('#tarjeta').addEventListener('click', e => {
+    if (!$('#inicio').classList.contains('abierta')) return;
+    rafaga(e.clientX, e.clientY, 12);
+  });
+
   /* ---------- Pétalos al abrir ---------- */
   const lluvia = rect => {
     if (quieto) return;
     const cont = $('#petalos');
     const W = innerWidth, H = innerHeight;
-    const colores = ['#f3c5c0', '#fbe9e4', '#efb2ad', '#fffaf2', '#f6d7c0'];
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < 36; i++) {
       const p = document.createElement('div');
       p.className = 'petalo';
-      p.innerHTML = `<svg viewBox="-8 -8 16 16"><path d="M0 -7C5 -5 6 3 0 7C-6 3 -5 -5 0 -7Z" fill="${colores[i % 5]}"/><path d="M0 -5V5" stroke="#dca39e" stroke-width=".5" opacity=".6"/></svg>`;
+      p.innerHTML = i % 4 === 3 ? CORAZON(VIVOS[i % 3]) : PETALO(VIVOS[i % VIVOS.length]);
       cont.append(p);
       const x0 = rect.left + rect.width * (0.15 + Math.random() * 0.7), y0 = rect.top + rect.height * Math.random() * 0.3;
       const dx = (Math.random() - 0.5) * W * 0.5, dy = H * (0.6 + Math.random() * 0.5);
@@ -208,12 +258,13 @@
   const apertura = $('#inicio'), escenario = $('#escenario'), wrap = $('#tarjeta-wrap'), hoja = $('#hoja');
   const correr = (el, kf, o) => el.animate(kf, { fill: 'forwards', ...o }).finished;
   const SUAVE = 'cubic-bezier(.65,0,.35,1)', SALIDA = 'cubic-bezier(.22,1,.36,1)';
-  let abriendo = false;
+  let abriendo = false, escribir = false;
 
   const terminar = () => {
     escenario.querySelectorAll('.pieza').forEach(p => p.remove());
     wrap.getAnimations().forEach(a => a.cancel());
-    apertura.classList.add('abierta');
+    apertura.classList.add('abierta', 'florece');
+    if (escribir) { $('#tarjeta').classList.add('escribe'); $('#tarjeta').classList.remove('por-escribir'); }
     raiz.classList.remove('sellado');
     hoja.hidden = false;
     $('.bajar').hidden = vistaOG;
@@ -228,6 +279,8 @@
     setTimeout(prepararArte, 50);
     if (rapido || quieto) { terminar(); return; }
     musica(true);
+    escribir = true;
+    $('#tarjeta').classList.add('por-escribir');
     document.querySelectorAll('.fuera-sobre').forEach(el => correr(el, [{ opacity: 1 }, { opacity: 0 }], { duration: 400 }));
     // 1. el lacre se parte
     const entero = $('.sello-entero');
@@ -279,6 +332,13 @@
     if (padres.length) {
       $('#padres').hidden = false;
       $('#padres').innerHTML = padres.map(([t, n]) => `<div><h3>${t}</h3>${n.map(x => `<p>${esc(x)}</p>`).join('')}</div>`).join('');
+    }
+
+    // Nuestra historia (opcional)
+    const historia = (C.historia || []).filter(h => h && h.titulo);
+    if (historia.length) {
+      $('#historia').hidden = false;
+      $('#lista-historia').innerHTML = historia.map(h => `<li>${h.fecha ? `<p class="h-fecha">${esc(h.fecha)}</p>` : ''}<h3>${esc(h.titulo)}</h3>${h.texto ? `<p>${esc(h.texto)}</p>` : ''}</li>`).join('');
     }
 
     // Lugares
@@ -430,6 +490,7 @@
     $('#r-copiar').onclick = e => copiar(texto, e.currentTarget);
     pintar($('#listo'));
     $('#listo').scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'center' });
+    if (d.asiste) setTimeout(() => { const b = $('#listo-titulo').getBoundingClientRect(); rafaga(b.left + b.width / 2, b.top + b.height / 2, 22); }, quieto ? 0 : 650);
   };
   $('#r-editar').addEventListener('click', () => { $('#listo').hidden = true; form.hidden = false; });
 
@@ -475,13 +536,13 @@
     if (hojaLista) return;
     hojaLista = true;
     prepararArte();
-    const piezas = hoja.querySelectorAll('.seccion, .cierre');
+    const piezas = hoja.querySelectorAll('.banda');
     if (!('IntersectionObserver' in window) || vistaOG) { piezas.forEach(p => p.classList.add('visto')); return; }
     const vigia = new IntersectionObserver(entradas => {
       entradas.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visto'); vigia.unobserve(e.target); } });
     }, { threshold: 0.12 });
     piezas.forEach(p => vigia.observe(p));
-    soltar($('#vuelo-cierre'), 2, 13, 0.8, 0.35);
+    soltar($('#vuelo-cierre'), 4, 13, 0.8, 0.35);
     if (vigiaVuelo) vigiaVuelo.observe($('#vuelo-cierre'));
   }
 

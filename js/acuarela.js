@@ -170,9 +170,7 @@ window.Acuarela = (() => {
     for (let i = 0; i < n; i++) {
       const a = r() * Math.PI * 2, d = Math.sqrt(r());
       const x = cx + Math.cos(a) * rx * d, y = cy + Math.sin(a) * ry * d;
-      const k = 3.4 + r() * 3.6;
-      const i1 = Math.floor(r() * P.rosas.length);
-      p += rosa(x, y, k, P.rosas[i1], P.rosas[(i1 + 1) % P.rosas.length], r);
+      p += rosaGrande(x, y, 3.6 + r() * 3.4, ROSAS[Math.floor(r() * ROSAS.length)], r);
     }
     for (let i = 0; i < n * 1.5; i++) {
       const a = r() * Math.PI * 2, d = 0.6 + r() * 0.5;
@@ -181,13 +179,117 @@ window.Acuarela = (() => {
     return s + `<g filter="url(#acuarela)">${p}</g>`;
   };
 
+
+  /* Rosa grande en capas: pétalos exteriores, copa, centro en espiral y brillo */
+  const ROSAS = [
+    ['#ffc6d4', '#ff7fa4', '#e8467a'],
+    ['#ffd6c6', '#ff9a7c', '#f0645a'],
+    ['#ffe6c6', '#ffbe85', '#f49650'],
+    ['#fffaf7', '#ffe0e9', '#f4a9bd'],
+    ['#ffbcd8', '#ff5fa0', '#d8327d']
+  ];
+  const rosaGrande = (x, y, k, c, r) => {
+    let s = `<path d="${mancha(x, y + k * 0.05, k, k * 0.9, r, 9, 0.2)}" fill="${c[0]}" opacity=".92"/>`;
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2 + r() * 0.5;
+      s += `<path d="${mancha(x + Math.cos(a) * k * 0.5, y + Math.sin(a) * k * 0.42, k * 0.52, k * 0.38, r, 7, 0.3)}" fill="${c[i % 2 ? 0 : 1]}" opacity=".5"/>`;
+    }
+    s += `<path d="${mancha(x, y - k * 0.04, k * 0.56, k * 0.48, r, 8, 0.25)}" fill="${c[1]}" opacity=".82"/>`;
+    s += `<path d="${mancha(x + k * 0.04, y - k * 0.08, k * 0.3, k * 0.25, r, 7, 0.3)}" fill="${c[2]}" opacity=".8"/>`;
+    s += `<path d="M${r1(x - k * 0.44)} ${r1(y + k * 0.12)}q${r1(k * 0.42)} ${r1(k * 0.34)} ${r1(k * 0.84)} ${r1(-k * 0.04)}M${r1(x - k * 0.24)} ${r1(y - k * 0.1)}q${r1(k * 0.26)} ${r1(-k * 0.24)} ${r1(k * 0.5)} 0q${r1(-k * 0.1)} ${r1(k * 0.2)} ${r1(-k * 0.3)} ${r1(k * 0.12)}" stroke="${c[2]}" stroke-width="${r1(Math.max(0.6, k * 0.07))}" fill="none" opacity=".65" stroke-linecap="round"/>`;
+    s += `<path d="${mancha(x + k * 0.34, y - k * 0.36, k * 0.18, k * 0.1, r, 6, 0.3)}" fill="#fff" opacity=".5"/>`;
+    return s;
+  };
+
+  /* Hoja con punta y nervadura */
+  const hoja = (x, y, largo, ang, color) => {
+    const L = largo, W = largo * 0.32;
+    return `<g transform="translate(${r1(x)} ${r1(y)}) rotate(${Math.round(ang)})"><path d="M0 0C${r1(L * 0.3)} ${r1(-W)} ${r1(L * 0.72)} ${r1(-W * 0.9)} ${r1(L)} 0C${r1(L * 0.72)} ${r1(W * 0.9)} ${r1(L * 0.3)} ${r1(W)} 0 0Z" fill="${color}" opacity=".88"/><path d="M${r1(L * 0.06)} 0H${r1(L * 0.88)}" stroke="#fff" stroke-opacity=".35" stroke-width="${r1(Math.max(0.5, L * 0.03))}"/></g>`;
+  };
+
+  /* Arreglo: hojas hacia afuera, rellenos (nomeolvides, gypsophila, botones) y rosas al centro */
+  const arreglo = ({ cx, cy, rad, n = 5, semilla = 1, hojasN = 18, relleno = true }) => {
+    const r = azar(semilla);
+    let s = '';
+    for (let i = 0; i < hojasN; i++) {
+      const a = r() * Math.PI * 2;
+      s += hoja(cx + Math.cos(a) * rad * 0.28, cy + Math.sin(a) * rad * 0.28, rad * (0.38 + r() * 0.34), (a * 180) / Math.PI + (r() - 0.5) * 30, tono(P.follaje, r() * 0.95));
+    }
+    if (relleno) {
+      for (let i = 0; i < n * 5; i++) {
+        const a = r() * Math.PI * 2, d = rad * (0.45 + r() * 0.5);
+        const x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d, t = r();
+        if (t < 0.35) { // nomeolvides
+          for (let j = 0; j < 5; j++) { const b = (j / 5) * Math.PI * 2; s += `<circle cx="${r1(x + Math.cos(b) * rad * 0.025)}" cy="${r1(y + Math.sin(b) * rad * 0.025)}" r="${r1(rad * 0.022)}" fill="#7cc4ff"/>`; }
+          s += `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(rad * 0.012)}" fill="#ffd23f"/>`;
+        } else if (t < 0.7) s += `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(rad * (0.012 + r() * 0.014))}" fill="#ffffff"/>`;
+        else s += `<path d="${mancha(x, y, rad * 0.045, rad * 0.06, r, 6, 0.3)}" fill="${['#ff8fb0', '#ffb38a', '#ffd23f'][Math.floor(r() * 3)]}" opacity=".9"/>`;
+      }
+    }
+    const rosas = [];
+    for (let i = 0; i < n; i++) {
+      const a = r() * Math.PI * 2, d = Math.sqrt(r()) * rad * (n > 3 ? 0.42 : 0.2);
+      rosas.push([cx + Math.cos(a) * d, cy + Math.sin(a) * d, rad * (0.2 + r() * 0.12), ROSAS[Math.floor(r() * ROSAS.length)]]);
+    }
+    rosas.sort((a, b) => a[1] - b[1]);
+    s += rosas.map(([x, y, k, c]) => rosaGrande(x, y, k, c, r)).join('');
+    return `<g filter="url(#acuarela)">${s}</g>`;
+  };
+
+  /* Amapolas rojas y naranjas */
+  const amapolas = ({ x, y, w, n = 8, alto = 40, semilla = 4 }) => {
+    const r = azar(semilla);
+    let s = '';
+    for (let i = 0; i < n; i++) {
+      const xx = x + r() * w, a = alto * (0.6 + r() * 0.5), inc = (r() - 0.5) * 10, k = 3.6 + r() * 2.6;
+      const c = r() < 0.65 ? ['#ff4f5e', '#ff7b7b'] : ['#ff8a3d', '#ffb066'];
+      s += `<path d="M${r1(xx)} ${y}q${r1(inc * 0.3)} ${r1(-a * 0.5)} ${r1(inc)} ${r1(-a)}" stroke="#7fb85a" stroke-width="1" fill="none"/>`;
+      for (let j = 0; j < 4; j++) {
+        const b = (j / 4) * Math.PI * 2 + r() * 0.4;
+        s += `<path d="${mancha(xx + inc + Math.cos(b) * k * 0.55, y - a + Math.sin(b) * k * 0.45, k * 0.62, k * 0.5, r, 6, 0.3)}" fill="${c[j % 2]}" opacity=".9"/>`;
+      }
+      s += `<circle cx="${r1(xx + inc)}" cy="${r1(y - a)}" r="${r1(k * 0.22)}" fill="#5b4a3a"/>`;
+    }
+    return `<g filter="url(#acuarela)">${s}</g>`;
+  };
+
+  /* Novios de la mano: él a la izquierda (terno claro), ella a la derecha (vestido y velo) */
+  const novios = ({ x, base, alto = 70 }) => {
+    const e = alto / 70, X = v => r1(x + v * e), Y = v => r1(base - v * e);
+    const piel = '#f5d0b5', terno = '#e4cfa6', ternoSombra = '#cdb487', blanco = '#fffefb', velo = '#ffffff';
+    let s = `<path d="${A_SOMBRA(x + 6 * e, base + 1, 30 * e)}" fill="#6fa64f" opacity=".25" filter="url(#lavado)"/>`;
+    s += `<g filter="url(#acuarela)">
+      <path d="M${X(-17)} ${Y(0)}L${X(-15.5)} ${Y(28)}L${X(-9)} ${Y(28)}L${X(-8)} ${Y(0)}Z" fill="${ternoSombra}"/>
+      <path d="M${X(-19.5)} ${Y(26)}L${X(-20)} ${Y(49)}Q${X(-14)} ${Y(53.5)} ${X(-8)} ${Y(49.5)}L${X(-7.5)} ${Y(26)}Z" fill="${terno}"/>
+      <path d="M${X(-15)} ${Y(51)}L${X(-12.5)} ${Y(44)}L${X(-10.5)} ${Y(51)}Z" fill="${blanco}"/>
+      <path d="M${X(-9)} ${Y(48)}Q${X(-5)} ${Y(41)} ${X(-1)} ${Y(35)}" stroke="${terno}" stroke-width="${r1(3.6 * e)}" stroke-linecap="round" fill="none"/>
+      <circle cx="${X(-13.5)}" cy="${Y(58.5)}" r="${r1(5.2 * e)}" fill="${piel}"/>
+      <path d="M${X(-18.6)} ${Y(59)}Q${X(-18)} ${Y(65.5)} ${X(-12.5)} ${Y(64.6)}Q${X(-9)} ${Y(64)} ${X(-8.6)} ${Y(61)}Q${X(-12)} ${Y(62.4)} ${X(-15.5)} ${Y(59.5)}Q${X(-16.5)} ${Y(57)} ${X(-18.6)} ${Y(59)}Z" fill="#7a5236"/>
+      <circle cx="${X(-11)}" cy="${Y(46.5)}" r="${r1(1.6 * e)}" fill="#ff6f96"/>
+      <path d="M${X(2)} ${Y(31)}C${X(-1)} ${Y(16)} ${X(-5)} ${Y(4)} ${X(-7)} ${Y(0)}H${X(34)}C${X(28)} ${Y(7)} ${X(20)} ${Y(20)} ${X(15)} ${Y(31)}Z" fill="${blanco}"/>
+      <path d="M${X(10)} ${Y(31)}C${X(14)} ${Y(18)} ${X(22)} ${Y(6)} ${X(34)} ${Y(0)}H${X(16)}C${X(15)} ${Y(10)} ${X(12)} ${Y(22)} ${X(10)} ${Y(31)}Z" fill="#f3e6ef" opacity=".85"/>
+      <path d="M${X(5)} ${Y(31)}L${X(4.6)} ${Y(47)}Q${X(8.6)} ${Y(50.5)} ${X(12.6)} ${Y(47)}L${X(13)} ${Y(31)}Z" fill="${blanco}"/>
+      <path d="M${X(5)} ${Y(45)}Q${X(2)} ${Y(39)} ${X(-1)} ${Y(35)}" stroke="${piel}" stroke-width="${r1(2.6 * e)}" stroke-linecap="round" fill="none"/>
+      <circle cx="${X(-0.6)}" cy="${Y(35)}" r="${r1(2 * e)}" fill="${piel}"/>
+      <circle cx="${X(9.4)}" cy="${Y(55.6)}" r="${r1(4.7 * e)}" fill="${piel}"/>
+      <path d="M${X(5)} ${Y(56.5)}Q${X(5.6)} ${Y(62)} ${X(10.5)} ${Y(61)}Q${X(14.4)} ${Y(60)} ${X(14)} ${Y(55)}Q${X(11)} ${Y(57.8)} ${X(7.4)} ${Y(57.4)}Z" fill="#a8744b"/>
+      <circle cx="${X(14.6)}" cy="${Y(56.4)}" r="${r1(3 * e)}" fill="#a8744b"/>
+    </g>`;
+    s += `<path d="M${X(14)} ${Y(60)}C${X(24)} ${Y(52)} ${X(30)} ${Y(30)} ${X(42)} ${Y(4)}L${X(30)} ${Y(3)}C${X(26)} ${Y(24)} ${X(20)} ${Y(44)} ${X(14.6)} ${Y(53)}Z" fill="${velo}" opacity=".62" filter="url(#lavado)"/>`;
+    // corona de flores y ramo
+    s += `<g filter="url(#acuarela)">${[[6.5, 60.2, '#ff8fb0'], [9.4, 61.3, '#ffffff'], [12.4, 60.5, '#ffb38a'], [14.6, 59.2, '#ff8fb0']].map(([a, b, c]) => `<circle cx="${X(a)}" cy="${Y(b)}" r="${r1(1.2 * e)}" fill="${c}"/>`).join('')}</g>`;
+    s += arreglo({ cx: x + 4.5 * e, cy: base - 30 * e, rad: 7 * e, n: 3, semilla: 77, hojasN: 7, relleno: false });
+    return s;
+  };
+  const A_SOMBRA = (x, y, ancho) => { const r = azar(3); return mancha(x, y, ancho, ancho * 0.12, r, 10, 0.2); };
+
   const cielo = ({ w = 600, y = 30, h = 200, colores, semilla = 4 }) => {
     const r = azar(semilla);
     return `<g filter="url(#lavado)">${colores.map(c => `<path d="${mancha(w * (0.12 + r() * 0.76), y + r() * h, w * (0.28 + r() * 0.24), h * 0.32, r, 9, 0.35)}" fill="${c}" opacity="${op(0.28 + r() * 0.16)}"/>`).join('')}</g>`;
   };
 
   const sol = (x, y, k) =>
-    `<g filter="url(#lavado)"><circle cx="${x}" cy="${y}" r="${k}" fill="#fbe2a4" opacity=".3"/><circle cx="${x}" cy="${y}" r="${k * 0.62}" fill="#fcebbd" opacity=".55"/><circle cx="${x}" cy="${y}" r="${k * 0.38}" fill="#fff4d3" opacity=".95"/></g>`;
+    `<g filter="url(#lavado)"><circle cx="${x}" cy="${y}" r="${k}" fill="#ffd66b" opacity=".35"/><circle cx="${x}" cy="${y}" r="${k * 0.62}" fill="#ffe28a" opacity=".6"/><circle cx="${x}" cy="${y}" r="${k * 0.38}" fill="#fff3c4" opacity="1"/></g>`;
 
   const nube = ({ x, y, w, semilla }) => {
     const r = azar(semilla);
@@ -271,21 +373,21 @@ window.Acuarela = (() => {
       [cx - rad, base - 10 * esc, 15, 10, 5],
       [cx + rad, base - 8 * esc, 13, 9, 4]
     ];
-    racimos.forEach(([x, y, rx, ry, n], i) => { s += ramillete({ cx: x, cy: y, rx: rx * esc, ry: ry * esc, n, P, semilla: semilla + 40 + i * 7, hojasN: 22 }); });
+    racimos.forEach(([x, y, rx, ry, n], i) => { s += arreglo({ cx: x, cy: y, rad: Math.max(rx, ry) * esc * 1.05, n: Math.max(2, Math.round(n * 0.6)), semilla: semilla + 40 + i * 7, hojasN: 12 }); });
     return s + lavandas({ x: cx - rad - 14 * esc, y: base + 2, w: 12 * esc, n: 5, alto: 26 * esc, semilla: semilla + 90 }) + lavandas({ x: cx + rad + 3 * esc, y: base + 2, w: 12 * esc, n: 5, alto: 24 * esc, semilla: semilla + 91 });
   };
 
   /* ---------------- Paleta del campo de día ---------------- */
   const P = {
-    cielo: ['#d6e6ee', '#f4e6cf', '#dfecf0', '#e9f0e4', '#d4e5ef', '#f7ecd9', '#e2edf2'],
-    lomas: ['#d4e0bf', '#bfd1a1', '#acc28d'],
-    follaje: ['#cddda9', '#b3cb8d', '#98b575', '#7f9e61', '#6c8c53'],
-    molle: ['#d8e4b0', '#bfd394', '#a5bf7c', '#8ca968', '#76955b'],
-    pasto: ['#c9d9a5', '#b0c78a', '#97b273'],
-    silvestres: ['#fffaf1', '#f4d77f', '#cfc0e8', '#f0b6ba', '#abc8e6', '#fffaf1', '#f7c9a7'],
-    rosas: ['#f6d3d1', '#eeb0b2', '#fff6ef', '#f3cbaa', '#e8a3a8'],
-    madera: '#c9ad85', tronco: '#a08668', camino: '#efe5d1', suelo: '#93ad74',
-    muro: '#fbf6ec', muroSombra: '#e3d7c4', teja: '#e6b89d', tejaSombra: '#d39f84', arcos: '#c7b49b'
+    cielo: ['#9fd6f5', '#c6e8fa', '#ffe4c2', '#b2def7', '#8fcdf2', '#fff0d9', '#a9daf6'],
+    lomas: ['#c3e69c', '#a2d672', '#8bc85e'],
+    follaje: ['#bfe38e', '#96cf66', '#74b84e', '#5ea042', '#4f8e3a'],
+    molle: ['#c9e796', '#a6d470', '#86bf56', '#6ea947', '#5c973d'],
+    pasto: ['#b8e186', '#98cf68', '#7fbd55'],
+    silvestres: ['#ffffff', '#ffd23f', '#b48dff', '#ff6f96', '#62c1ff', '#ff9f43', '#ffffff', '#ff8fb0'],
+    rosas: ['#ffc6d4', '#ff7fa4', '#fff3f6', '#ffbe85', '#ff5fa0'],
+    madera: '#d6ad78', tronco: '#a77d58', camino: '#f8e9c9', suelo: '#7fb25c',
+    muro: '#fffaf1', muroSombra: '#eadcc6', teja: '#f4a37e', tejaSombra: '#e3896a', arcos: '#d4bc9c'
   };
 
   /* ---------------- Escenas ---------------- */
@@ -318,11 +420,13 @@ window.Acuarela = (() => {
       s += `<path d="M294 386C288 404 268 424 248 446H354C334 424 314 404 308 386Z" fill="${P.camino}" opacity=".8" filter="url(#acuarela)"/><g filter="url(#acuarela)">${petalos}</g>`;
       return lienzo(600, 440, s);
     },
-    arco: () => lienzo(600, 440, arcoBoda({ cx: 300, base: 392, rad: 58, arranque: 268, P })),
+    arco: () => lienzo(600, 440, arcoBoda({ cx: 300, base: 392, rad: 58, arranque: 268, P }) + novios({ x: 296, base: 392, alto: 72 })),
     frente: () => lienzo(600, 440,
       flores({ x: -10, y: 446, w: 250, h: 62, colores: P.silvestres, hojas: P.pasto, n: 150, semilla: 71, tam: [1.8, 4], tallos: true }) +
       flores({ x: 362, y: 446, w: 250, h: 62, colores: P.silvestres, hojas: P.pasto, n: 150, semilla: 72, tam: [1.8, 4], tallos: true }) +
-      lavandas({ x: 150, y: 446, w: 60, n: 9, alto: 34, semilla: 8 }) + lavandas({ x: 400, y: 446, w: 60, n: 8, alto: 30, semilla: 9 }))
+      lavandas({ x: 150, y: 446, w: 60, n: 9, alto: 34, semilla: 8 }) + lavandas({ x: 400, y: 446, w: 60, n: 8, alto: 30, semilla: 9 }) +
+      amapolas({ x: 10, y: 446, w: 200, n: 10, alto: 44, semilla: 5 }) + amapolas({ x: 400, y: 446, w: 190, n: 9, alto: 40, semilla: 6 }) +
+      arreglo({ cx: 40, cy: 420, rad: 46, n: 4, semilla: 81, hojasN: 14 }) + arreglo({ cx: 566, cy: 424, rad: 42, n: 3, semilla: 82, hojasN: 12 }))
   };
 
   /* Panorama del cierre: 1200×340 */
@@ -348,7 +452,7 @@ window.Acuarela = (() => {
     ceremonia: () => lienzo(240, 190,
       halo(120, 104, 92, 70, '#dbe9f0', 3) +
       pradera({ y: 160, h: 30, w: 240, colores: P.pasto, semilla: 5, trazos: 60 }) +
-      arcoBoda({ cx: 120, base: 176, rad: 42, arranque: 104, P, semilla: 50 }) +
+      arcoBoda({ cx: 120, base: 176, rad: 42, arranque: 104, P, semilla: 50 }) + novios({ x: 117, base: 176, alto: 52 }) +
       flores({ x: 6, y: 190, w: 70, h: 22, colores: P.silvestres, hojas: P.pasto, n: 34, semilla: 6, tam: [1.6, 3.2], tallos: true }) +
       flores({ x: 166, y: 190, w: 70, h: 22, colores: P.silvestres, hojas: P.pasto, n: 34, semilla: 7, tam: [1.6, 3.2], tallos: true })),
     recepcion: () => {
@@ -388,6 +492,25 @@ window.Acuarela = (() => {
     return lienzo(260, 340, s, 'xMidYMid meet');
   };
 
+  /* Esquina de rosas: arreglo en la esquina superior izquierda con ramas hacia adentro (300×300) */
+  const esquina = (semilla, diagonal = true) => {
+    const r = azar(semilla);
+    let s = '';
+    [[92, 92, 290, 36], [92, 92, 36, 290], [92, 92, 250, 220]].slice(0, diagonal ? 3 : 2).forEach(([x0, y0, x1, y1], i) => {
+      const cx = (x0 + x1) / 2 + (i === 1 ? -18 : 18), cy = (y0 + y1) / 2 + (i === 1 ? 18 : -18);
+      s += `<path d="M${x0} ${y0}Q${cx} ${cy} ${x1} ${y1}" stroke="${P.follaje[3]}" stroke-width="2" fill="none"/>`;
+      const ang = (Math.atan2(y1 - y0, x1 - x0) * 180) / Math.PI;
+      for (let t = 0.22, k = 0; t < 1; t += 0.11, k++) {
+        const x = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * cx + t * t * x1, y = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * cy + t * t * y1;
+        s += hoja(x, y, 30 * (1.1 - t * 0.55), ang + (k % 2 ? -42 : 42), tono(P.follaje, r()));
+      }
+    });
+    s = `<g filter="url(#acuarela)">${s}</g>`;
+    if (diagonal) s += lavandas({ x: 150, y: 150, w: 40, n: 5, alto: 60, semilla: semilla + 2, color: '#b48dff' });
+    s += arreglo({ cx: 96, cy: 96, rad: 100, n: 6, semilla, hojasN: 22 });
+    return lienzo(300, 300, s, 'xMidYMid meet');
+  };
+
   /* Ramita horizontal para separar secciones (260×60) */
   const ramita = semilla => {
     const r = azar(semilla);
@@ -397,7 +520,7 @@ window.Acuarela = (() => {
       s += `<ellipse cx="${r1(x)}" cy="${r1(y)}" rx="${r1(8 + r() * 3)}" ry="${r1(3 + r() * 1.4)}" transform="rotate(${Math.round(ang)} ${r1(x)} ${r1(y)})" fill="${tono(P.follaje, r())}" opacity=".62"/>`;
     }
     let p = '';
-    [[130, 21, 7], [112, 24, 4.5], [148, 24, 4.5]].forEach(([x, y, k], i) => { p += rosa(x, y, k, P.rosas[i % 3], P.rosas[(i + 1) % 5], r); });
+    [[130, 22, 9], [110, 26, 6], [150, 26, 6]].forEach(([x, y, k], i) => { p += rosaGrande(x, y, k, ROSAS[i % ROSAS.length], r); });
     return lienzo(260, 60, `<g filter="url(#acuarela)">${s}${p}</g>`, 'xMidYMid meet');
   };
 
@@ -415,7 +538,7 @@ window.Acuarela = (() => {
     let p = '';
     [[0.15, 6], [0.62, 5], [0.92, 4.5], [0.38, 4]].forEach(([t, k]) => {
       const a = t * Math.PI * 2, x = 100 + Math.cos(a) * 76, y = 100 + Math.sin(a) * 76;
-      p += rosa(x, y, k, P.rosas[Math.floor(r() * 3)], P.rosas[4], r);
+      p += rosaGrande(x, y, k * 1.6, ROSAS[Math.floor(r() * ROSAS.length)], r);
     });
     return lienzo(200, 200, `<path d="M100 26A74 74 0 1 1 99.9 26" stroke="${P.follaje[3]}" stroke-width="1" fill="none" opacity=".5" filter="url(#tinta)"/><g filter="url(#acuarela)">${s}${p}</g>`, 'xMidYMid meet');
   };
@@ -440,10 +563,10 @@ window.Acuarela = (() => {
       for (let x = (y / 30) % 2 ? 18 : 3; x < 400; x += 32) {
         const xx = x + (r() - 0.5) * 8, yy = y + (r() - 0.5) * 8;
         s += `<ellipse cx="${r1(xx + 5)}" cy="${r1(yy + 4)}" rx="4" ry="1.6" transform="rotate(${Math.round(r() * 180)} ${r1(xx + 5)} ${r1(yy + 4)})" fill="${tono(P.follaje, r())}" opacity=".6"/>`;
-        s += `<path d="${mancha(xx, yy, 3 + r() * 1.6, 3, r, 6, 0.4)}" fill="${['#eeb0b2', '#f4d77f', '#cfc0e8', '#fffaf1', '#f3cbaa'][Math.floor(r() * 5)]}" opacity=".85"/>`;
+        s += `<path d="${mancha(xx, yy, 3 + r() * 1.6, 3, r, 6, 0.4)}" fill="${['#ff8fb0', '#ffd23f', '#b48dff', '#62c1ff', '#ff9f43'][Math.floor(r() * 5)]}" opacity=".85"/>`;
       }
     }
-    return lienzo(400, 300, `<rect width="400" height="300" fill="#fbeee8"/><g filter="url(#acuarela)">${s}</g>`, 'xMidYMid slice');
+    return lienzo(400, 300, `<rect width="400" height="300" fill="#fffaf6"/><g filter="url(#acuarela)">${s}</g>`, 'xMidYMid slice');
   };
 
   /* Ramita que va detrás del lacre: eucalipto, lavanda y gypsophila (200×160) */
@@ -467,5 +590,5 @@ window.Acuarela = (() => {
     return lienzo(200, 160, `<g filter="url(#acuarela)">${s}</g>`, 'xMidYMid meet');
   };
 
-  return { url, azar, mancha, campo, panorama, vinetas, ramo, ramita, ramitaLacre, corona, muestra, medallon, forro };
+  return { url, azar, mancha, esquina, campo, panorama, vinetas, ramo, ramita, ramitaLacre, corona, muestra, medallon, forro };
 })();

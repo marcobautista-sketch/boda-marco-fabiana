@@ -30,10 +30,15 @@ window.BODA = {
     invitacion: "te invitamos a celebrar nuestro matrimonio",
     mensaje: [
       "Después de tanto caminar juntos, queremos dar el sí rodeados de las personas que más queremos.",
-      "Imaginamos un día de campo, con sol, flores y mesa larga. No estaría completo sin ti."
+      "Imaginamos un día de campo, con sol, rosas y mesa larga, para celebrar el amor que nos trajo hasta aquí. No estaría completo sin ti."
     ],
     cierre: "Gracias por ser parte de nuestra historia"
   },
+
+  // Opcional: momentos de su historia. Vacío = la sección no aparece.
+  historia: [
+    // { fecha: "Setiembre 2026", titulo: "La propuesta", texto: "Le preparé una página web con nuestras fotos..." },
+  ],
 
   ceremonia: {
     titulo: "Ceremonia",
@@ -64,18 +69,19 @@ window.BODA = {
 
   vestimenta: {
     titulo: "Campestre elegante",
-    detalle: "Es de día y al aire libre: telas ligeras y colores claros.",
+    detalle: "Es de día y al aire libre: telas ligeras y colores alegres de primavera.",
     tips: [
       "Taco ancho o zapato cómodo: la ceremonia es sobre césped",
       "Lentes de sol y bloqueador, que el sol de diciembre pega",
       "El blanco se lo dejamos a la novia"
     ],
     paleta: [
-      { nombre: "Crema",     color: "#f2e4c9" },
-      { nombre: "Salvia",    color: "#c9d9b6" },
-      { nombre: "Rosa palo", color: "#f0cbc5" },
-      { nombre: "Celeste",   color: "#cfe1ec" },
-      { nombre: "Lavanda",   color: "#ddd2ec" }
+      { nombre: "Rosa",     color: "#ffb3c7" },
+      { nombre: "Durazno",  color: "#ffc59e" },
+      { nombre: "Amarillo", color: "#ffe28a" },
+      { nombre: "Menta",    color: "#b6e8c0" },
+      { nombre: "Celeste",  color: "#a9dcff" },
+      { nombre: "Lila",     color: "#d6c4ff" }
     ]
   },
 

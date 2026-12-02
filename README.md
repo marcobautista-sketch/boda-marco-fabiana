@@ -1,17 +1,19 @@
 # Invitación digital · Marco & Fabiana
 
-Boda el **sábado 7 de diciembre de 2030**. Campo de día, romántico y en tonos claros.
+Boda el **sábado 7 de diciembre de 2030**. Campo de día, romántico, moderno y lleno de color.
 
-La experiencia: el invitado ve un sobre lacrado sobre un mantel de picnic, toca el sello, el lacre se parte, la solapa se abre en 3D, sale la tarjeta pintada en acuarela y caen pétalos. La tarjeta queda de portada (con mariposas, nubes que pasan y flores que se mecen) y debajo está la hoja con todos los detalles.
+La experiencia: el invitado ve un sobre rosa lacrado sobre un mantel de picnic, toca el sello, el lacre se parte, la solapa se abre en 3D, sale la tarjeta y caen pétalos y corazones. Los nombres se escriben solos, florecen rosas en las esquinas y la tarjeta queda de portada: los novios bajo el arco de rosas, mariposas en pareja, pájaros, destellos, nubes y flores que se mecen. Debajo, bandas de color con todos los detalles.
 
 Web estática: HTML, CSS y JavaScript sin dependencias. No hay que instalar nada ni compilar.
 
 ## Qué trae
 
-- Sobre con forro de florecitas, lacre rosa con iniciales y una ramita de eucalipto y lavanda
-- Tarjeta con borde de papel hecho a mano, caligrafía (Pinyon Script) y versalitas (Cormorant Garamond)
-- Ilustración en acuarela hecha en SVG: casa hacienda, molle, cerco, arco de rosas y prado. Nítida en cualquier pantalla y sin fotos pesadas
-- Mariposas, nubes, flores que se mecen y parallax con el mouse
+- Sobre rosa con forro de flores, lacre con iniciales y corazón, y una ramita de eucalipto y lavanda
+- Tarjeta con borde de papel hecho a mano; letras Great Vibes (nombres), Playfair Display (títulos) y Jost (texto)
+- Ilustración en acuarela hecha en SVG: novios bajo el arco de rosas, casa hacienda, molle, cerco, amapolas y prado. Nítida en cualquier pantalla y sin fotos pesadas
+- Rosas que florecen en las esquinas, pétalos que caen, mariposas en pareja, pájaros, destellos y parallax con el mouse
+- Tocar la tarjeta suelta corazones; al confirmar, también
+- Carta de los novios firmada, cuenta regresiva con corazón que late, sección opcional "Nuestra historia"
 - Cuenta regresiva en coronas de hojas
 - Ceremonia y recepción con viñetas, botones de Google Maps, Waze y agendar (Google, Apple, Outlook)
 - Itinerario con línea que se dibuja al bajar, código de vestimenta con paleta en acuarela, regalos
@@ -55,7 +57,7 @@ Todo está en `js/config.js`. Lo que dejes vacío no se muestra. Cuando lugar y 
 
 Si cambias nombres o fecha, cambia también el `<title>` y las etiquetas `og:` de `index.html`.
 
-Los colores están al inicio de `css/estilos.css` y la paleta de la ilustración al final de `js/acuarela.js` (constante `P`).
+Los colores están al inicio de `css/estilos.css`; la paleta de la ilustración en la constante `P` de `js/acuarela.js` y los tonos de las rosas en `ROSAS`.
 
 ## Links personalizados
 
@@ -94,4 +96,4 @@ git push -u origin main
 - [ ] Confirmación de prueba llega a la hoja o a tu WhatsApp
 - [ ] Probada en un iPhone y en un Android
 - [ ] URL completa en `og:image` y `og:url`
-- [ ] Padres, fotos, música y datos de regalo (opcionales)
+- [ ] Padres, "Nuestra historia", fotos, música y datos de regalo (opcionales)
