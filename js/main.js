@@ -1,22 +1,26 @@
 /* Invitación de boda — lógica de la página.
-   Los datos se editan en js/config.js; aquí no hace falta tocar nada. */
+   Los datos se editan en js/config.js; las ilustraciones salen de js/acuarela.js. */
 {
   const C = window.BODA || {};
-  const N = C.novios || { el: 'Marco', ella: 'Fabiana' };
+  const A = window.Acuarela;
+  const N = C.novios || { el: 'Marco', ella: 'Fabiana', iniciales: ['M', 'F'] };
   const $ = s => document.querySelector(s);
+  const raiz = document.documentElement;
   const esc = v => String(v ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   const enlace = v => /^(https?:\/\/|assets\/|\.\/)/.test(String(v || '')) ? esc(v) : '';
   const get = ruta => ruta.split('.').reduce((o, k) => (o == null ? o : o[k]), C);
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const f1 = v => v.toFixed(1);
+  const conMouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const q = new URLSearchParams(location.search);
+  const vistaOG = q.get('vista') === 'og';
+  const CLAVE = 'boda-sobre-abierto';
+  const guardar = (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch { /* sin almacenamiento */ } };
+  const leer = k => { try { return sessionStorage.getItem(k); } catch { return null; } };
 
-  const copiar = async (texto, boton) => {
-    try { await navigator.clipboard.writeText(texto); boton.textContent = '¡Copiado!'; }
-    catch { boton.textContent = 'No se pudo copiar'; }
-    setTimeout(() => { boton.textContent = boton.dataset.t; }, 1800);
-  };
+  raiz.classList.add('revela');
+  if (vistaOG) raiz.classList.add('og');
 
-  /* ---------- Textos que vienen de config.js ---------- */
+  /* ---------- Textos desde config.js ---------- */
   document.querySelectorAll('[data-c]').forEach(el => {
     const v = get(el.dataset.c);
     if (v) el.textContent = v;
@@ -24,22 +28,172 @@
   document.title = `Boda ${N.el} y ${N.ella}`;
   if (C.notaEjemplo) $('#aviso').hidden = false;
 
-  /* ---------- Link personalizado: ?invitado=Familia%20Pérez&pases=3 ---------- */
-  const q = new URLSearchParams(location.search);
+  /* ---------- Invitado: ?invitado=Familia%20Pérez&pases=3 ---------- */
   const invitado = (q.get('invitado') || '').trim().slice(0, 80);
   const pases = Math.min(Math.max(parseInt(q.get('pases'), 10) || 0, 0), 20);
   if (invitado) {
-    $('#para').hidden = false;
-    $('#para-nombre').textContent = invitado;
-    $('#sobre-para').textContent = `Para ${invitado}`;
+    $('#sobre-para').textContent = invitado;
     $('#r-nombre').value = invitado;
-    if (pases) $('#para-pases').textContent = ` · ${pases} ${pases === 1 ? 'pase' : 'pases'}`;
   }
 
-  /* ---------- Música (opcional) ---------- */
+  /* ---------- Ilustraciones ---------- */
+  const cache = new Map();
+  const paletaMed = ['#f3dcd7', '#dde8cf', '#f4e8cf', '#dde9ef'];
+  const crear = clave => {
+    const [tipo, arg] = clave.split(':');
+    switch (tipo) {
+      case 'campo': return A.campo[arg]();
+      case 'ramo': return A.ramo(+arg);
+      case 'ramita': return A.ramita(+arg);
+      case 'ramitaLacre': return A.ramitaLacre();
+      case 'corona': return A.corona(+arg);
+      case 'forro': return A.forro();
+      case 'panorama': return A.panorama();
+      case 'vineta': return A.vinetas[arg]();
+      case 'medallon': return A.medallon(paletaMed[+arg % paletaMed.length], +arg + 3);
+      case 'muestra': return A.muestra((C.vestimenta?.paleta?.[+arg]?.color) || '#eeeeee', +arg + 5);
+      default: return '';
+    }
+  };
+  const pintar = raizDom => {
+    raizDom.querySelectorAll('img[data-arte]:not([src])').forEach(img => {
+      const clave = img.dataset.arte;
+      if (!cache.has(clave)) {
+        const svg = crear(clave);
+        if (!svg) return;
+        cache.set(clave, A.url(svg));
+      }
+      img.decoding = 'async';
+      img.src = cache.get(clave);
+    });
+  };
+
+  /* Borde de papel hecho a mano para la tarjeta */
+  {
+    const r = A.azar(31);
+    const p = [];
+    for (let x = 0; x < 100; x += 4 + r() * 5) p.push(`${x.toFixed(1)}% ${(r() * 0.7).toFixed(2)}%`);
+    for (let y = 0; y < 100; y += 3 + r() * 4) p.push(`${(99.3 + r() * 0.7).toFixed(2)}% ${y.toFixed(1)}%`);
+    for (let x = 100; x > 0; x -= 4 + r() * 5) p.push(`${x.toFixed(1)}% ${(99.3 + r() * 0.7).toFixed(2)}%`);
+    for (let y = 100; y > 0; y -= 3 + r() * 4) p.push(`${(r() * 0.7).toFixed(2)}% ${y.toFixed(1)}%`);
+    $('#tarjeta').style.clipPath = `polygon(${p.join(',')})`;
+  }
+
+  /* Lacre con iniciales: entero y en dos mitades para cuando se rompe */
+  const lacre = mitad => {
+    const r = A.azar(23);
+    const borde = A.mancha(50, 50, 45, 44, r, 14, 0.1) + A.mancha(84, 71, 9, 7, r, 7, 0.3) + A.mancha(20, 79, 7, 6, r, 7, 0.3);
+    const id = 'lac-' + (mitad || 'e');
+    const ini = N.iniciales || [N.el?.[0] || '', N.ella?.[0] || ''];
+    const corte = mitad === 'i' ? 'M0 0H52L46 28L56 50L45 72L51 100H0Z' : 'M52 0H100V100H51L45 72L56 50L46 28Z';
+    const letras = (dx, dy, color, op) =>
+      `<g transform="translate(${dx} ${dy})" fill="${color}" fill-opacity="${op}" font-family="Pinyon Script, cursive" font-size="30" text-anchor="middle"><text x="35" y="62">${esc(ini[0])}</text><text x="66" y="62">${esc(ini[1])}</text></g>`;
+    return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs>
+      <radialGradient id="${id}-g" cx="36%" cy="30%" r="80%"><stop offset="0" stop-color="#f7d2cc"/><stop offset=".5" stop-color="#e3a19b"/><stop offset="1" stop-color="#c98580"/></radialGradient>
+      <filter id="${id}-s" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="2.5" stdDeviation="2.2" flood-color="#7a4a40" flood-opacity=".35"/></filter>
+      ${mitad ? `<clipPath id="${id}-c"><path d="${corte}"/></clipPath>` : ''}
+    </defs><g${mitad ? ` clip-path="url(#${id}-c)"` : ''}>
+      <path d="${borde}" fill="url(#${id}-g)" filter="url(#${id}-s)"/>
+      <circle cx="50" cy="50" r="31" fill="none" stroke="#b46f6a" stroke-opacity=".5" stroke-width="2.6"/>
+      <circle cx="49.2" cy="49.2" r="31" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="1"/>
+      <circle cx="50" cy="50" r="27" fill="#d9918b" opacity=".3"/>
+      ${letras(0.8, 1, '#8e4f4b', 0.6)}${letras(0, 0, '#fdebe7', 0.95)}
+      <path d="M50 57.5s-4.2-2.6-4.2-5.6a2.2 2.2 0 0 1 4.2-1 2.2 2.2 0 0 1 4.2 1c0 3-4.2 5.6-4.2 5.6z" fill="#fdebe7" fill-opacity=".9"/>
+      <ellipse cx="34" cy="27" rx="12" ry="5" fill="#fff" opacity=".24" transform="rotate(-30 34 27)"/>
+    </g></svg>`;
+  };
+  $('#lacre').innerHTML = `<img class="ramita-lacre" data-arte="ramitaLacre" alt=""><div class="sello-entero">${lacre()}</div><div class="sello-medio sello-i">${lacre('i')}</div><div class="sello-medio sello-d">${lacre('d')}</div>`;
+
+  pintar($('#inicio'));
+
+  /* ---------- Mariposas ---------- */
+  const COLORES_ALA = [['#f6dc92', '#f2c97a'], ['#f3c1bb', '#eaa7a2'], ['#d8cbef', '#c4b4e6'], ['#fff6e6', '#f4e3c4']];
+  const mariposaSVG = ([a, b]) => `<svg viewBox="-16 -13 32 26" aria-hidden="true">
+    <g class="ala ala-i"><path d="M-1 -1C-6 -12 -15 -12 -14 -5C-13 0 -7 1 -1 0Z" fill="${a}"/><path d="M-1 1C-7 2 -12 7 -9 10C-6 12 -2 7 -1 2Z" fill="${b}"/><circle cx="-9" cy="-6" r="1.4" fill="#fff" opacity=".7"/></g>
+    <g class="ala ala-d"><path d="M1 -1C6 -12 15 -12 14 -5C13 0 7 1 1 0Z" fill="${a}"/><path d="M1 1C7 2 12 7 9 10C6 12 2 7 1 2Z" fill="${b}"/><circle cx="9" cy="-6" r="1.4" fill="#fff" opacity=".7"/></g>
+    <path d="M0 -5C.8 -2 .8 5 0 8C-.8 5 -.8 -2 0 -5Z" fill="#8b7655"/><path d="M0 -5C-1 -8 -3 -10 -4 -11M0 -5C1 -8 3 -10 4 -11" stroke="#8b7655" stroke-width=".5" fill="none"/></svg>`;
+  const vuelos = [];
+  const soltar = (cont, n, semilla, escala = 1, yMin = 0.04) => {
+    if (!cont || quieto) return;
+    const lanzar = () => {
+      cont.querySelectorAll('.mariposa').forEach(m => m.remove());
+      const W = cont.clientWidth, H = cont.clientHeight;
+      if (!W || !H) return;
+      const r = A.azar(semilla);
+      for (let i = 0; i < n; i++) {
+        const m = document.createElement('div');
+        m.className = 'mariposa';
+        m.innerHTML = mariposaSVG(COLORES_ALA[(i + semilla) % COLORES_ALA.length]);
+        m.querySelectorAll('.ala').forEach(a => { a.style.animationDuration = `${0.22 + r() * 0.12}s`; });
+        cont.append(m);
+        const pts = [];
+        for (let k = 0; k < 7; k++) pts.push([W * (0.04 + r() * 0.9), H * (yMin + r() * (0.9 - yMin))]);
+        pts.push(pts[0]);
+        const kf = pts.map((p, k) => {
+          const sig = pts[Math.min(k + 1, pts.length - 1)];
+          const dir = sig[0] < p[0] ? -1 : 1;
+          return { transform: `translate(${p[0].toFixed(0)}px,${p[1].toFixed(0)}px) rotate(${(r() - 0.5) * 24}deg) scale(${(dir * escala).toFixed(2)},${escala})` };
+        });
+        vuelos.push({ cont, anim: m.animate(kf, { duration: 16000 + r() * 9000, iterations: Infinity, easing: 'ease-in-out', delay: -r() * 8000 }) });
+      }
+    };
+    lanzar();
+    let t = 0;
+    addEventListener('resize', () => { clearTimeout(t); t = setTimeout(lanzar, 300); });
+  };
+  // Pausar mariposas cuando no se ven
+  const vigiaVuelo = 'IntersectionObserver' in window ? new IntersectionObserver(entradas => {
+    entradas.forEach(e => vuelos.filter(v => v.cont === e.target).forEach(v => (e.isIntersecting ? v.anim.play() : v.anim.pause())));
+  }) : null;
+  soltar($('#vuelo'), 3, 4);
+  soltar($('#vuelo-tarjeta'), 1, 9, 0.6, 0.5);
+  if (vigiaVuelo) { vigiaVuelo.observe($('#vuelo')); vigiaVuelo.observe($('#vuelo-tarjeta')); }
+
+  /* ---------- Parallax y leve inclinación de la tarjeta ---------- */
+  const arte = $('#t-arte');
+  arte.querySelectorAll('.capa').forEach(c => c.style.setProperty('--k', c.dataset.p));
+  if (conMouse && !quieto) {
+    let pend = 0;
+    addEventListener('pointermove', e => {
+      cancelAnimationFrame(pend);
+      pend = requestAnimationFrame(() => {
+        const mx = (e.clientX / innerWidth - 0.5) * 2, my = (e.clientY / innerHeight - 0.5) * 2;
+        arte.style.setProperty('--mx', (-mx).toFixed(3));
+        arte.style.setProperty('--my', (-my).toFixed(3));
+        if ($('#inicio').classList.contains('abierta')) $('#tarjeta').style.transform = `perspective(1400px) rotateY(${(mx * 2.4).toFixed(2)}deg) rotateX(${(-my * 2.4).toFixed(2)}deg)`;
+      });
+    });
+    $('#tarjeta').style.transition = 'transform .9s cubic-bezier(.22,1,.36,1)';
+  }
+
+  /* ---------- Pétalos al abrir ---------- */
+  const lluvia = rect => {
+    if (quieto) return;
+    const cont = $('#petalos');
+    const W = innerWidth, H = innerHeight;
+    const colores = ['#f3c5c0', '#fbe9e4', '#efb2ad', '#fffaf2', '#f6d7c0'];
+    for (let i = 0; i < 30; i++) {
+      const p = document.createElement('div');
+      p.className = 'petalo';
+      p.innerHTML = `<svg viewBox="-8 -8 16 16"><path d="M0 -7C5 -5 6 3 0 7C-6 3 -5 -5 0 -7Z" fill="${colores[i % 5]}"/><path d="M0 -5V5" stroke="#dca39e" stroke-width=".5" opacity=".6"/></svg>`;
+      cont.append(p);
+      const x0 = rect.left + rect.width * (0.15 + Math.random() * 0.7), y0 = rect.top + rect.height * Math.random() * 0.3;
+      const dx = (Math.random() - 0.5) * W * 0.5, dy = H * (0.6 + Math.random() * 0.5);
+      const giro = (Math.random() - 0.5) * 720, s = 0.7 + Math.random() * 0.8;
+      p.animate([
+        { transform: `translate(${x0}px,${y0}px) rotate(0deg) scale(${s})`, opacity: 0 },
+        { transform: `translate(${x0 + dx * 0.2}px,${y0 - 40 - Math.random() * 70}px) rotate(${giro * 0.2}deg) scale(${s})`, opacity: 1, offset: 0.15 },
+        { transform: `translate(${x0 + dx * 0.6 + 30}px,${y0 + dy * 0.5}px) rotate(${giro * 0.6}deg) scale(${s})`, opacity: 1, offset: 0.6 },
+        { transform: `translate(${x0 + dx}px,${y0 + dy}px) rotate(${giro}deg) scale(${s})`, opacity: 0 }
+      ], { duration: 2600 + Math.random() * 1800, delay: Math.random() * 500, easing: 'cubic-bezier(.3,.6,.4,1)', fill: 'forwards' })
+        .finished.then(() => p.remove(), () => p.remove());
+    }
+  };
+
+  /* ---------- Música ---------- */
   let audio = null;
   const btnMusica = $('#musica');
-  const ponerMusica = encender => {
+  const musica = encender => {
     if (!audio) return;
     if (encender) audio.play().then(() => btnMusica.setAttribute('aria-pressed', 'true')).catch(() => {});
     else { audio.pause(); btnMusica.setAttribute('aria-pressed', 'false'); }
@@ -47,27 +201,141 @@
   if (C.musica && enlace(C.musica)) {
     audio = new Audio(C.musica);
     audio.loop = true;
-    btnMusica.hidden = false;
-    btnMusica.addEventListener('click', () => ponerMusica(audio.paused));
+    btnMusica.addEventListener('click', () => musica(audio.paused));
   }
 
-  /* ---------- Sobre con sello ---------- */
-  const sobre = $('#sobre');
-  if (C.sobre !== false && sobre) {
-    sobre.hidden = false;
-    document.documentElement.classList.add('bloqueado');
-    const abrir = () => {
-      if (sobre.classList.contains('abierto')) return;
-      sobre.classList.add('abierto');
-      ponerMusica(true);
-      setTimeout(() => {
-        sobre.classList.add('fuera');
-        document.documentElement.classList.remove('bloqueado');
-      }, quieto ? 0 : 1600);
-      setTimeout(() => sobre.remove(), quieto ? 50 : 2300);
-    };
-    $('#abrir').addEventListener('click', abrir);
-    $('.env').addEventListener('click', abrir);
+  /* ---------- Abrir el sobre ---------- */
+  const apertura = $('#inicio'), escenario = $('#escenario'), wrap = $('#tarjeta-wrap'), hoja = $('#hoja');
+  const correr = (el, kf, o) => el.animate(kf, { fill: 'forwards', ...o }).finished;
+  const SUAVE = 'cubic-bezier(.65,0,.35,1)', SALIDA = 'cubic-bezier(.22,1,.36,1)';
+  let abriendo = false;
+
+  const terminar = () => {
+    escenario.querySelectorAll('.pieza').forEach(p => p.remove());
+    wrap.getAnimations().forEach(a => a.cancel());
+    apertura.classList.add('abierta');
+    raiz.classList.remove('sellado');
+    hoja.hidden = false;
+    $('.bajar').hidden = vistaOG;
+    if (audio) btnMusica.hidden = false;
+    guardar(CLAVE, '1');
+    prepararHoja();
+  };
+
+  const abrir = async rapido => {
+    if (abriendo) return;
+    abriendo = true;
+    setTimeout(prepararArte, 50);
+    if (rapido || quieto) { terminar(); return; }
+    musica(true);
+    document.querySelectorAll('.fuera-sobre').forEach(el => correr(el, [{ opacity: 1 }, { opacity: 0 }], { duration: 400 }));
+    // 1. el lacre se parte
+    const entero = $('.sello-entero');
+    entero.style.animation = 'none';
+    entero.style.opacity = '0';
+    $('.sello-i').style.opacity = '1';
+    $('.sello-d').style.opacity = '1';
+    correr($('.ramita-lacre'), [{ transform: 'none', opacity: 1 }, { transform: 'translate(-12%,34%) rotate(-14deg)', opacity: 0 }], { duration: 950, easing: SALIDA });
+    correr($('.sello-i'), [{ transform: 'none', opacity: 1 }, { transform: 'translate(-30%,34%) rotate(-24deg)', opacity: 1, offset: 0.55 }, { transform: 'translate(-38%,60%) rotate(-30deg)', opacity: 0 }], { duration: 900, easing: SALIDA });
+    await correr($('.sello-d'), [{ transform: 'none', opacity: 1 }, { transform: 'translate(30%,38%) rotate(22deg)', opacity: 1, offset: 0.55 }, { transform: 'translate(38%,64%) rotate(28deg)', opacity: 0 }], { duration: 900, easing: SALIDA });
+    // 2. la solapa gira sobre su bisagra
+    await correr($('#solapa'), [{ transform: 'rotateX(0deg)' }, { transform: 'rotateX(180deg)' }], { duration: 1000, easing: SUAVE });
+    $('.solapa-wrap').classList.add('atras');
+    // 3. la tarjeta sale mientras el sobre baja
+    const piezas = [...escenario.querySelectorAll('.pieza:not(.lacre)')];
+    piezas.forEach(p => correr(p, [{ transform: 'translateY(0)' }, { transform: 'translateY(26%)' }], { duration: 1300, easing: SUAVE }));
+    await correr(wrap, [{ transform: 'translateY(0)' }, { transform: 'translateY(-38%)' }], { duration: 1300, easing: SUAVE });
+    lluvia(wrap.getBoundingClientRect());
+    // 4. el sobre se retira y la tarjeta se asienta
+    piezas.forEach(p => correr(p, [{ transform: 'translateY(26%)', opacity: 1 }, { transform: 'translateY(115%)', opacity: 0 }], { duration: 1100, easing: SUAVE }));
+    await correr(wrap, [{ transform: 'translateY(-38%) scale(1)' }, { transform: 'translateY(-5%) scale(1.02)', offset: 0.75 }, { transform: 'translateY(0) scale(1)' }], { duration: 1200, easing: SUAVE });
+    terminar();
+  };
+  $('#abrir').addEventListener('click', () => abrir(false));
+  $('#otra-vez').addEventListener('click', () => {
+    guardar(CLAVE, null);
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    scrollTo(0, 0);
+    location.reload();
+  });
+
+  /* ---------- Contenido de la hoja ---------- */
+  const fechaMin = String(C.fechaTexto || '').toLowerCase();
+  const hora12 = h => {
+    const m = /^(\d{1,2}):(\d{2})$/.exec(String(h || '').trim());
+    if (!m) return { t: h || '', s: '' };
+    const H = +m[1];
+    return { t: `${H % 12 || 12}:${m[2]}`, s: H < 12 ? 'a. m.' : 'p. m.' };
+  };
+
+  let artePreparado = false;
+  function prepararArte() {
+    if (artePreparado) return;
+    artePreparado = true;
+
+    // Mensaje y padres
+    $('#mensaje').innerHTML = [].concat(C.textos?.mensaje || []).filter(Boolean).map(p => `<p>${esc(p)}</p>`).join('');
+    const padres = [['Padres del novio', C.padres?.el], ['Padres de la novia', C.padres?.ella]].filter(([, n]) => n && n.length);
+    if (padres.length) {
+      $('#padres').hidden = false;
+      $('#padres').innerHTML = padres.map(([t, n]) => `<div><h3>${t}</h3>${n.map(x => `<p>${esc(x)}</p>`).join('')}</div>`).join('');
+    }
+
+    // Lugares
+    const lugar = (l, vin) => !l || !l.lugar ? '' : `
+      <article class="lugar">
+        <img class="vineta" data-arte="vineta:${vin}" alt="">
+        <p class="lugar-et">${esc(l.titulo)}</p>
+        ${l.hora ? `<p class="lugar-hora">${esc(l.hora)}</p>` : ''}
+        <p class="lugar-nombre">${esc(l.lugar)}</p>
+        ${l.direccion ? `<p class="lugar-dir">${esc(l.direccion)}</p>` : ''}
+        <div class="botones">
+          ${enlace(l.mapa) ? `<a class="btn" href="${enlace(l.mapa)}" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg>Google Maps</a>` : ''}
+          ${enlace(l.waze) ? `<a class="btn" href="${enlace(l.waze)}" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg>Waze</a>` : ''}
+        </div>
+      </article>`;
+    $('#lugares').innerHTML = lugar(C.ceremonia, 'ceremonia') + lugar(C.recepcion, 'recepcion');
+
+    // Itinerario
+    const iconos = ['sol', 'anillos', 'copas', 'cubiertos', 'musica', 'corazon', 'camara'];
+    const itin = (C.itinerario || []).filter(p => p && p.titulo);
+    if (!itin.length) $('#dia').hidden = true;
+    $('#linea').innerHTML = itin.map((p, i) => {
+      const h = hora12(p.hora);
+      return `<li class="paso">
+        <span class="med"><img data-arte="medallon:${i}" alt=""><svg aria-hidden="true"><use href="#i-${iconos.includes(p.icono) ? p.icono : 'corazon'}"/></svg></span>
+        <div class="paso-txt"><p class="paso-hora">${esc(h.t)}${h.s ? `<small>${h.s}</small>` : ''}</p><h3>${esc(p.titulo)}</h3>${p.detalle ? `<p>${esc(p.detalle)}</p>` : ''}</div>
+      </li>`;
+    }).join('');
+
+    // Vestimenta
+    const V = C.vestimenta || {};
+    $('#paleta').innerHTML = (V.paleta || []).map((c, i) => `<li><img data-arte="muestra:${i}" alt=""><span>${esc(c.nombre)}</span></li>`).join('');
+    $('#consejos').innerHTML = (V.tips || []).map(t => `<li>${esc(t)}</li>`).join('');
+
+    // Galería
+    const fotos = (C.fotos || []).filter(f => f && enlace(f.src));
+    if (fotos.length) {
+      $('#galeria').hidden = false;
+      const tira = $('#tira');
+      tira.innerHTML = fotos.map(f => `<figure><img src="${enlace(f.src)}" alt="${esc(f.alt)}" loading="lazy"></figure>`).join('');
+      const mover = dir => tira.scrollBy({ left: dir * tira.clientWidth * 0.8, behavior: quieto ? 'auto' : 'smooth' });
+      $('#g-ant').addEventListener('click', () => mover(-1));
+      $('#g-sig').addEventListener('click', () => mover(1));
+      tira.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') mover(-1); if (e.key === 'ArrowRight') mover(1); });
+    }
+
+    // Regalos
+    const datos = (C.regalos?.datos || []).filter(d => d && d.valor);
+    if (datos.length) {
+      const ul = $('#datos');
+      ul.hidden = false;
+      ul.innerHTML = datos.map((d, i) => `<li><span>${esc(d.etiqueta)}</span><strong>${esc(d.valor)}</strong><button class="btn" type="button" data-copiar="${i}" data-t="Copiar">Copiar</button></li>`).join('');
+      ul.addEventListener('click', e => { const b = e.target.closest('[data-copiar]'); if (b) copiar(String(datos[b.dataset.copiar].valor), b); });
+    }
+    if (!C.regalos?.texto && !datos.length) $('#regalos').hidden = true;
+
+    pintar(hoja);
   }
 
   /* ---------- Cuenta regresiva ---------- */
@@ -80,211 +348,144 @@
     if (isNaN(d)) return;
     if (d <= 0) {
       clearInterval(reloj);
-      $('.faltan').hidden = true;
-      $('#cuenta').innerHTML = `<p class="hoy">${Date.now() < fin ? '¡Hoy es el gran día!' : '¡Gracias por acompañarnos!'}</p>`;
+      $('#coronas').hidden = true;
+      $('#hoy').hidden = false;
+      $('#hoy').textContent = Date.now() < fin ? '¡Hoy es el gran día!' : '¡Gracias por acompañarnos!';
       return;
     }
     const s = Math.floor(d / 1000);
     [Math.floor(s / 86400), Math.floor(s % 86400 / 3600), Math.floor(s % 3600 / 60), s % 60]
-      .forEach((v, i) => { celdas[i].textContent = i ? String(v).padStart(2, '0') : String(v); });
+      .forEach((v, i) => { const t = i ? String(v).padStart(2, '0') : String(v); if (celdas[i].textContent !== t) celdas[i].textContent = t; });
   };
   tick();
   reloj = setInterval(tick, 1000);
 
-  /* ---------- Agregar al calendario ---------- */
+  /* ---------- Calendario ---------- */
   if (!isNaN(meta)) {
     const utc = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
     const titulo = `Boda de ${N.el} y ${N.ella}`;
-    const lugar = [C.ceremonia?.lugar, C.ceremonia?.direccion].filter(Boolean).join(', ');
+    const sitio = [C.ceremonia?.lugar, C.ceremonia?.direccion].filter(Boolean).join(', ');
     const pagina = location.protocol.startsWith('http') ? location.href.split(/[?#]/)[0] : '';
     const g = new URL('https://calendar.google.com/calendar/render');
-    g.search = new URLSearchParams({ action: 'TEMPLATE', text: titulo, dates: `${utc(meta)}/${utc(fin)}`, details: pagina, location: lugar });
+    g.search = new URLSearchParams({ action: 'TEMPLATE', text: titulo, dates: `${utc(meta)}/${utc(fin)}`, details: pagina, location: sitio });
     $('#cal-google').href = g.toString();
-    const ics = [
-      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Invitacion de boda//ES', 'BEGIN:VEVENT',
-      `UID:boda-${utc(meta)}@invitacion`, `DTSTAMP:${utc(new Date())}`,
-      `DTSTART:${utc(meta)}`, `DTEND:${utc(fin)}`,
-      `SUMMARY:${titulo}`, `LOCATION:${lugar.replace(/([,;])/g, '\\$1')}`,
-      'END:VEVENT', 'END:VCALENDAR'
-    ].join('\r\n');
+    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Invitacion de boda//ES', 'BEGIN:VEVENT',
+      `UID:boda-${utc(meta)}@invitacion`, `DTSTAMP:${utc(new Date())}`, `DTSTART:${utc(meta)}`, `DTEND:${utc(fin)}`,
+      `SUMMARY:${titulo}`, `LOCATION:${sitio.replace(/([,;])/g, '\\$1')}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
     $('#cal-ics').href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics);
   }
 
-  /* ---------- Familia ---------- */
-  const familia = (C.familia || []).filter(f => f && f.nombres && f.nombres.length);
-  if (familia.length) {
-    const box = $('#familia');
-    box.hidden = false;
-    box.innerHTML = familia.map(f => `<div><h3>${esc(f.titulo)}</h3>${f.nombres.map(n => `<p>${esc(n)}</p>`).join('')}</div>`).join('');
+  /* ---------- Copiar ---------- */
+  async function copiar(texto, boton) {
+    try { await navigator.clipboard.writeText(texto); boton.textContent = '¡Copiado!'; }
+    catch { boton.textContent = 'No se pudo copiar'; }
+    setTimeout(() => { boton.textContent = boton.dataset.t; }, 1800);
   }
 
-  /* ---------- Galería ---------- */
-  const fotos = (C.fotos || []).filter(f => f && enlace(f.src));
-  if (fotos.length) {
-    $('#galeria').hidden = false;
-    const tira = $('#tira');
-    tira.innerHTML = fotos.map(f => `<figure><img src="${enlace(f.src)}" alt="${esc(f.alt)}" loading="lazy"></figure>`).join('');
-    const mover = dir => tira.scrollBy({ left: dir * tira.clientWidth * 0.8, behavior: quieto ? 'auto' : 'smooth' });
-    $('#g-ant').addEventListener('click', () => mover(-1));
-    $('#g-sig').addEventListener('click', () => mover(1));
-    tira.addEventListener('keydown', e => {
-      if (e.key === 'ArrowLeft') mover(-1);
-      if (e.key === 'ArrowRight') mover(1);
-    });
+  /* ---------- Confirmación ---------- */
+  const form = $('#rsvp');
+  const maxP = Math.max(1, pases || C.rsvp?.maxPersonas || 4);
+  let personas = Math.min(pases || 1, maxP);
+  const pintarPersonas = () => {
+    $('#personas').textContent = personas;
+    $('#menos').disabled = personas <= 1;
+    $('#mas').disabled = personas >= maxP;
+  };
+  pintarPersonas();
+  $('#menos').addEventListener('click', () => { personas = Math.max(1, personas - 1); pintarPersonas(); });
+  $('#mas').addEventListener('click', () => { personas = Math.min(maxP, personas + 1); pintarPersonas(); });
+  const pideRestr = Boolean(C.rsvp?.preguntarRestricciones);
+  $('#campo-restricciones').hidden = !pideRestr;
+  if (invitado && pases) {
+    $('#reserva').hidden = false;
+    $('#reserva').textContent = `Reservamos ${pases} ${pases === 1 ? 'lugar' : 'lugares'} para ${invitado}.`;
   }
-
-  /* ---------- Ceremonia y recepción ---------- */
-  const tarjeta = (l, icono) => !l || !l.lugar ? '' : `
-    <article class="tarjeta">
-      <svg class="ico" aria-hidden="true"><use href="#i-${icono}"/></svg>
-      <h3>${esc(l.titulo)}</h3>
-      <p class="hora">${esc(l.hora)}</p>
-      <p class="sitio">${esc(l.lugar)}</p>
-      <p class="dir">${esc(l.direccion)}</p>
-      ${enlace(l.mapa) ? `<a class="btn btn-borde" href="${enlace(l.mapa)}" target="_blank" rel="noopener">Ver ubicación</a>` : ''}
-    </article>`;
-  $('#lugares').innerHTML = tarjeta(C.ceremonia, 'anillos') + tarjeta(C.recepcion, 'cubiertos');
-
-  /* ---------- Itinerario ---------- */
-  const iconos = ['sol', 'anillos', 'copas', 'cubiertos', 'musica', 'corazon'];
-  const itinerario = C.itinerario || [];
-  if (!itinerario.length) $('#dia').hidden = true;
-  $('#lista-dia').innerHTML = itinerario.map(p => `
-    <li>
-      <span class="it-hora">${esc(p.hora)}</span>
-      <svg class="ico" aria-hidden="true"><use href="#i-${iconos.includes(p.icono) ? p.icono : 'corazon'}"/></svg>
-      <div class="it-txt"><h3>${esc(p.titulo)}</h3>${p.detalle ? `<p>${esc(p.detalle)}</p>` : ''}</div>
-    </li>`).join('');
-
-  /* ---------- Vestimenta ---------- */
-  const V = C.vestimenta || {};
-  $('#tips').innerHTML = (V.tips || []).map(t => `<li>${esc(t)}</li>`).join('');
-  const paleta = V.paleta || [];
-  if (!paleta.length) $('.paleta-box').hidden = true;
-  $('#paleta').innerHTML = paleta.map(c => {
-    const color = /^#[0-9a-f]{3,8}$/i.test(c.color) ? c.color : '#eeeeee';
-    return `<li><span class="muestra" style="background:${color}"></span>${esc(c.nombre)}</li>`;
-  }).join('');
-
-  /* ---------- Regalos ---------- */
-  const datos = (C.regalos?.datos || []).filter(d => d && d.valor);
-  if (datos.length) {
-    const ul = $('#datos');
-    ul.hidden = false;
-    ul.innerHTML = datos.map((d, i) => `<li><span>${esc(d.etiqueta)}</span><strong>${esc(d.valor)}</strong><button class="btn btn-borde btn-chico" type="button" data-copiar="${i}" data-t="Copiar">Copiar</button></li>`).join('');
-    ul.addEventListener('click', e => {
-      const b = e.target.closest('[data-copiar]');
-      if (b) copiar(String(datos[b.dataset.copiar].valor), b);
-    });
-  }
-  if (!C.regalos?.texto && !datos.length) $('#regalos').hidden = true;
-
-  /* ---------- Fondos alternados entre secciones visibles ---------- */
-  document.querySelectorAll('main > .band:not(.cielo):not([hidden])').forEach((s, i) => s.classList.add(i % 2 ? 'lino' : 'papel'));
-
-  /* ---------- Confirmación por WhatsApp ---------- */
-  const form = $('#rsvp-form');
-  const maxPersonas = pases || C.rsvp?.maxPersonas || 4;
-  $('#r-personas').innerHTML = Array.from({ length: maxPersonas }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('');
-  $('#r-personas').value = String(pases || 1);
   form.addEventListener('change', e => {
-    if (e.target.name === 'asiste') $('#campo-personas').hidden = e.target.value !== 'si';
+    if (e.target.name !== 'asiste') return;
+    const si = e.target.value === 'si';
+    $('#campo-personas').hidden = !si;
+    $('#campo-restricciones').hidden = !si || !pideRestr;
   });
-  form.addEventListener('submit', e => {
+
+  const textoWA = d => `Hola ${N.el} y ${N.ella}, soy ${d.nombre}. ` +
+    (d.asiste
+      ? `¡Confirmo que voy a su boda del ${fechaMin}!${d.personas > 1 ? ` Vamos ${d.personas} personas.` : ''}${d.restricciones ? `\nComida: ${d.restricciones}` : ''}`
+      : 'Lamentablemente no podré acompañarlos, pero les mando un abrazo enorme.') +
+    (d.mensaje ? `\n\n${d.mensaje}` : '');
+
+  const mostrarListo = (d, guardado) => {
+    const texto = textoWA(d);
+    form.hidden = true;
+    $('#listo').hidden = false;
+    $('#listo-titulo').textContent = d.asiste ? '¡Gracias!' : 'Te vamos a extrañar';
+    $('#listo-texto').textContent = guardado
+      ? (d.asiste ? `Recibimos tu confirmación, ${d.nombre}. ¡Te esperamos!` : `Gracias por avisarnos, ${d.nombre}.`)
+      : 'Último paso: envíanos tu respuesta por WhatsApp.';
+    $('#vista').hidden = guardado;
+    $('#vista').textContent = texto;
+    const numero = String(C.rsvp?.whatsapp || '').replace(/\D/g, '');
+    $('#r-wa').hidden = guardado;
+    $('#r-wa').href = `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
+    $('#r-copiar').hidden = guardado;
+    $('#r-copiar').onclick = e => copiar(texto, e.currentTarget);
+    pintar($('#listo'));
+    $('#listo').scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'center' });
+  };
+  $('#r-editar').addEventListener('click', () => { $('#listo').hidden = true; form.hidden = false; });
+
+  form.addEventListener('submit', async e => {
     e.preventDefault();
     const nombre = $('#r-nombre').value.trim();
-    if (!nombre) { $('#r-error').hidden = false; $('#r-nombre').focus(); return; }
-    $('#r-error').hidden = true;
-    const viene = form.elements.asiste.value === 'si';
-    const n = Number($('#r-personas').value) || 1;
-    const nota = $('#r-mensaje').value.trim();
-    const fecha = String(C.fechaTexto || '').toLowerCase();
-    const texto = `Hola ${N.el} y ${N.ella}, soy ${nombre}. ` +
-      (viene ? `¡Confirmo que voy a su boda del ${fecha}!${n > 1 ? ` Vamos ${n} personas.` : ''}`
-             : 'Lamentablemente no podré acompañarlos en su boda, pero les mando un abrazo enorme.') +
-      (nota ? `\n\n${nota}` : '');
-    const numero = String(C.rsvp?.whatsapp || '').replace(/\D/g, '');
-    $('#r-texto').textContent = texto;
-    $('#r-wa').href = `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
-    $('#r-listo').hidden = false;
-    $('#r-copiar').onclick = e2 => copiar(texto, e2.currentTarget);
-    $('#r-listo').scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'nearest' });
+    if (!nombre) { $('#e-nombre').hidden = false; $('#r-nombre').focus(); return; }
+    $('#e-nombre').hidden = true;
+    $('#e-envio').hidden = true;
+    const asiste = form.elements.asiste.value === 'si';
+    const d = {
+      nombre, asiste,
+      personas: asiste ? personas : 0,
+      restricciones: asiste && pideRestr ? $('#r-restricciones').value.trim() : '',
+      mensaje: $('#r-mensaje').value.trim(),
+      invitado, pases
+    };
+    const destino = String(C.rsvp?.googleSheets || '').trim();
+    if (!/^https:\/\//.test(destino)) { mostrarListo(d, false); return; }
+    const btn = $('#r-enviar');
+    btn.disabled = true;
+    btn.textContent = 'Enviando…';
+    try {
+      // text/plain evita la verificación previa (CORS) que Apps Script no responde
+      const res = await fetch(destino, { method: 'POST', body: JSON.stringify({ ...d, enviado: new Date().toISOString() }) });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const j = await res.json().catch(() => ({}));
+      if (j.ok === false) throw new Error(j.error || 'error');
+      mostrarListo(d, true);
+    } catch {
+      $('#e-envio').hidden = false;
+      $('#e-envio').textContent = 'No pudimos guardar tu respuesta en línea. Te dejamos el mensaje listo para WhatsApp.';
+      mostrarListo(d, false);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Confirmar asistencia';
+    }
   });
 
-  /* ---------- Flores del campo (dibujadas con semilla fija) ---------- */
-  const semilla = n => { let s = n; return () => (s = s * 16807 % 2147483647) / 2147483647; };
-
-  const pradera = (sel, { n, x0, x1, y0, y1, seed, evitar }) => {
-    const g = $(sel);
-    if (!g) return;
-    const r = semilla(seed);
-    const puntos = [];
-    for (let i = 0; i < n; i++) {
-      const x = x0 + r() * (x1 - x0), y = y0 + r() * (y1 - y0);
-      const p = { x, y, k: r(), h: r(), t: r() };
-      if (!(evitar && evitar(x, y))) puntos.push(p);
-    }
-    puntos.sort((a, b) => a.y - b.y);
-    g.innerHTML = puntos.map(({ x, y, k, h, t }) => {
-      const e = 0.55 + (y - y0) / (y1 - y0) * 0.75;
-      const alto = (10 + h * 14) * e;
-      const tx = x + (t - 0.5) * 6 * e, ty = y - alto;
-      if (k > 0.86) {
-        return `<path d="M${f1(x)} ${f1(y)}q-3 ${f1(-alto * .6)} -6 ${f1(-alto * .7)}M${f1(x)} ${f1(y)}q1 ${f1(-alto * .7)} 2 ${f1(-alto)}M${f1(x)} ${f1(y)}q3 ${f1(-alto * .5)} 7 ${f1(-alto * .6)}" stroke="#86a96b" stroke-width="${f1(1.3 * e)}" fill="none" stroke-linecap="round"/>`;
-      }
-      const tallo = `<path d="M${f1(x)} ${f1(y)}Q${f1(x + (t - 0.5) * 2)} ${f1(y - alto / 2)} ${f1(tx)} ${f1(ty)}" stroke="#7f9f65" stroke-width="${f1(1.3 * e)}" fill="none"/>`;
-      let flor;
-      if (k < 0.3) flor = `<use href="#margarita" transform="translate(${f1(tx)} ${f1(ty)}) scale(${e.toFixed(2)})"/>`;
-      else if (k < 0.55) flor = `<circle cx="${f1(tx)}" cy="${f1(ty)}" r="${f1(3.4 * e)}" fill="#f1bdb8"/><circle cx="${f1(tx - .6 * e)}" cy="${f1(ty + .6 * e)}" r="${f1(1.4 * e)}" fill="#e39f9a"/>`;
-      else if (k < 0.72) flor = `<g fill="#cbbbe4">${[0, 1, 2].map(j => `<ellipse cx="${f1(tx)}" cy="${f1(ty + j * 3.2 * e)}" rx="${f1(1.8 * e)}" ry="${f1(2.6 * e)}"/>`).join('')}</g>`;
-      else flor = `<circle cx="${f1(tx)}" cy="${f1(ty)}" r="${f1(2.8 * e)}" fill="#f3d77c"/>`;
-      return tallo + flor;
-    }).join('');
-  };
-
-  // Camino de pasto hacia el arco: no ponerle flores encima
-  const camino = (x, y) => y > 372 && Math.abs(x - 720) < 18 + (y - 376) / 64 * 112;
-  pradera('#flores-hero', { n: 300, x0: 0, x1: 1440, y0: 345, y1: 446, seed: 7, evitar: camino });
-  pradera('#flores-sobre', { n: 170, x0: 0, x1: 1440, y0: 176, y1: 266, seed: 12 });
-  pradera('#flores-pie', { n: 150, x0: 0, x1: 1440, y0: 52, y1: 106, seed: 5 });
-
-  // Pétalos sobre el camino
-  {
-    const r = semilla(33);
-    let html = '';
-    for (let i = 0; i < 36; i++) {
-      const t = r(), y = 380 + t * 58, ancho = 15 + (y - 376) / 64 * 105;
-      const x = 720 + (r() - 0.5) * 2 * ancho * 0.8;
-      html += `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(1.6 + t * 1.6)}" ry="${f1(1 + t * 0.9)}" fill="${r() < 0.6 ? '#f1bdb8' : '#fffaf2'}" transform="rotate(${Math.round(r() * 180)} ${f1(x)} ${f1(y)})"/>`;
-    }
-    $('#petalos').innerHTML = html;
+  /* ---------- Aparición de secciones ---------- */
+  let hojaLista = false;
+  function prepararHoja() {
+    if (hojaLista) return;
+    hojaLista = true;
+    prepararArte();
+    const piezas = hoja.querySelectorAll('.seccion, .cierre');
+    if (!('IntersectionObserver' in window) || vistaOG) { piezas.forEach(p => p.classList.add('visto')); return; }
+    const vigia = new IntersectionObserver(entradas => {
+      entradas.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visto'); vigia.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    piezas.forEach(p => vigia.observe(p));
+    soltar($('#vuelo-cierre'), 2, 13, 0.8, 0.35);
+    if (vigiaVuelo) vigiaVuelo.observe($('#vuelo-cierre'));
   }
 
-  // Guirnalda del arco
-  {
-    const r = semilla(91);
-    const tonos = [['#f1bdb8', '#e2a09b'], ['#fffaf2', '#eadcc4'], ['#f6d1ae', '#e8b98e'], ['#f1bdb8', '#e2a09b']];
-    let hojas = '';
-    const flores = [];
-    const punto = (x, y, sz) => {
-      for (let j = 0; j < 2; j++) {
-        const hx = x + (r() - 0.5) * 14, hy = y + (r() - 0.5) * 12;
-        hojas += `<ellipse cx="${f1(hx)}" cy="${f1(hy)}" rx="${f1(sz * 1.4)}" ry="${f1(sz * 0.55)}" fill="${r() < 0.5 ? '#9cbc80' : '#b4d098'}" transform="rotate(${Math.round(r() * 360)} ${f1(hx)} ${f1(hy)})"/>`;
-      }
-      const [c, sombra] = tonos[Math.floor(r() * tonos.length)];
-      flores.push({ x: x + (r() - 0.5) * 6, y: y + (r() - 0.5) * 6, sz, c, sombra });
-    };
-    for (let i = 0; i < 32; i++) {
-      const th = Math.PI * (1.04 + r() * 0.66), rad = 69 + (r() - 0.5) * 10;
-      punto(720 + Math.cos(th) * rad, 252 + Math.sin(th) * rad, 4 + r() * 4);
-    }
-    for (let i = 0; i < 10; i++) punto(789 + (r() - 0.5) * 10, 250 + r() * r() * 90, 3.5 + r() * 3);
-    for (let i = 0; i < 6; i++) punto(651 + (r() - 0.5) * 10, 250 + r() * 34, 3 + r() * 2.5);
-    for (let i = 0; i < 7; i++) punto(651 + (r() - 0.5) * 22, 368 + r() * 10, 3 + r() * 2.5);
-    for (let i = 0; i < 7; i++) punto(789 + (r() - 0.5) * 22, 368 + r() * 10, 3 + r() * 2.5);
-    flores.sort((a, b) => a.y - b.y);
-    $('#flores-arco').innerHTML = hojas + flores.map(f =>
-      `<circle cx="${f1(f.x)}" cy="${f1(f.y)}" r="${f1(f.sz)}" fill="${f.c}"/><circle cx="${f1(f.x - f.sz * .25)}" cy="${f1(f.y + f.sz * .25)}" r="${f1(f.sz * .45)}" fill="${f.sombra}"/>`
-    ).join('');
-  }
+  /* ---------- Arranque ---------- */
+  if (vistaOG || q.has('abierta') || leer(CLAVE)) abrir(true);
+  else setTimeout(prepararArte, 1500);
 }

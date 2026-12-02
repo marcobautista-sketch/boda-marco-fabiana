@@ -1,34 +1,42 @@
 # Invitación digital · Marco & Fabiana
 
-Boda el **sábado 7 de diciembre de 2030**. Estilo campo de día: cielo claro, prado salvia, arco de flores y tonos rosa palo. Es una web estática (HTML, CSS y JS), sin dependencias ni instalación.
+Boda el **sábado 7 de diciembre de 2030**. Campo de día, romántico y en tonos claros.
 
-## Qué hay aquí
+La experiencia: el invitado ve un sobre lacrado sobre un mantel de picnic, toca el sello, el lacre se parte, la solapa se abre en 3D, sale la tarjeta pintada en acuarela y caen pétalos. La tarjeta queda de portada (con mariposas, nubes que pasan y flores que se mecen) y debajo está la hoja con todos los detalles.
+
+Web estática: HTML, CSS y JavaScript sin dependencias. No hay que instalar nada ni compilar.
+
+## Qué trae
+
+- Sobre con forro de florecitas, lacre rosa con iniciales y una ramita de eucalipto y lavanda
+- Tarjeta con borde de papel hecho a mano, caligrafía (Pinyon Script) y versalitas (Cormorant Garamond)
+- Ilustración en acuarela hecha en SVG: casa hacienda, molle, cerco, arco de rosas y prado. Nítida en cualquier pantalla y sin fotos pesadas
+- Mariposas, nubes, flores que se mecen y parallax con el mouse
+- Cuenta regresiva en coronas de hojas
+- Ceremonia y recepción con viñetas, botones de Google Maps, Waze y agendar (Google, Apple, Outlook)
+- Itinerario con línea que se dibuja al bajar, código de vestimenta con paleta en acuarela, regalos
+- Confirmación: nombre, si viene, cuántos (con límite por invitado), comida especial y mensaje. Se guarda en Google Sheets o se envía por WhatsApp
+- Link personalizado por invitado: su nombre en el sobre y lugares reservados
+- Galería y música opcionales
+- Respeta "reducir movimiento" del celular
+
+## Estructura
 
 ```
 index.html                 la invitación
-css/estilos.css            colores, letras y diseño
+css/estilos.css            diseño, colores y animaciones
 js/config.js               TODOS los datos de la boda (edita solo este)
-js/main.js                 lógica: sobre, cuenta regresiva, confirmación, calendario
-assets/favicon.svg         ícono de la pestaña
-assets/og-imagen.png       imagen que sale al compartir el link por WhatsApp
-assets/fotos/              aquí van sus fotos (opcional)
+js/acuarela.js             ilustraciones en acuarela (SVG)
+js/main.js                 sobre, animaciones, secciones, confirmación
+assets/                    favicon, imagen para WhatsApp, fotos/
+docs/RSVP-GOOGLE-SHEETS.md cómo guardar confirmaciones en una hoja de Google
 invitados.csv              lista de invitados y pases
-scripts/generar-links.mjs  arma un link personalizado por invitado
+scripts/generar-links.mjs  un link personalizado por invitado
 ```
-
-## Qué trae la invitación
-
-- Sobre con sello "M&F" que se abre al entrar
-- Portada con los nombres, la fecha y un prado con arco de flores
-- Cuenta regresiva y botones para agregar al calendario (Google, Apple, Outlook)
-- Ceremonia y recepción con botón de ubicación
-- Itinerario del día, código de vestimenta con paleta de colores, regalos
-- Confirmación de asistencia que arma el mensaje y lo abre en WhatsApp
-- Galería de fotos y música de fondo (aparecen solo si las configuras)
 
 ## Verla en tu compu
 
-Abre `index.html` con doble clic. Si algo no carga, levanta un servidor local:
+Doble clic en `index.html`. O con un servidor local:
 
 ```
 python3 -m http.server 8000
@@ -36,56 +44,54 @@ python3 -m http.server 8000
 
 y entra a http://localhost:8000
 
+Atajos útiles:
+- `?abierta` entra con el sobre ya abierto
+- `?invitado=Familia%20Pérez&pases=3` prueba un link personalizado
+- `?vista=og` vista para sacar la imagen de WhatsApp (captura de 1200×630)
+
 ## Cambiar los datos
 
-Todo está en `js/config.js`: lugar, horas, itinerario, vestimenta, WhatsApp para confirmar, fotos y música. Cuando tengas los datos reales, pon `notaEjemplo: false` para quitar la franja de "vista previa".
+Todo está en `js/config.js`. Lo que dejes vacío no se muestra. Cuando lugar y horas sean los reales, pon `notaEjemplo: false`.
 
-Si cambias nombres o fecha, cambia también el `<title>` y las etiquetas `og:` en `index.html`: es lo que se ve al compartir el link.
+Si cambias nombres o fecha, cambia también el `<title>` y las etiquetas `og:` de `index.html`.
 
-## Links personalizados por invitado
+Los colores están al inicio de `css/estilos.css` y la paleta de la ilustración al final de `js/acuarela.js` (constante `P`).
 
-```
-https://tu-sitio.com/?invitado=Familia%20Pérez&pases=4
-```
+## Links personalizados
 
-Muestra "Con cariño para Familia Pérez · 4 pases", pone el nombre en el sobre, llena el formulario y limita cuántas personas pueden confirmar.
-
-Para generarlos todos de una: llena `invitados.csv` (sin comas dentro del nombre) y corre
+Llena `invitados.csv` (sin comas dentro del nombre) y corre:
 
 ```
 node scripts/generar-links.mjs https://tu-sitio.com
 ```
 
-Te deja `links.csv` con un link por invitado, listo para mandar.
+Te deja `links.csv` con un link por invitado.
 
 ## Confirmaciones
 
-El invitado llena nombre, si va y cuántos son; la página arma el mensaje y lo abre en WhatsApp. Pon tu número en `rsvp.whatsapp` con código de país (ej. `51987654321`). Si lo dejas vacío, WhatsApp le pide al invitado elegir a quién enviarlo.
+- **Google Sheets** (recomendado): sigue `docs/RSVP-GOOGLE-SHEETS.md` y pega la URL en `rsvp.googleSheets`.
+- **WhatsApp**: pon tu número en `rsvp.whatsapp` (ej. `51987654321`). Si no hay hoja configurada, la invitación arma el mensaje y lo abre en WhatsApp.
 
 ## Publicarla gratis
 
-- **GitHub Pages**: sube el repo, luego Settings → Pages → Branch `main`, carpeta `/ (root)`. Queda en `https://TU_USUARIO.github.io/boda-marco-fabiana/`
+- **GitHub Pages**: sube el repo → Settings → Pages → Branch `main`, carpeta `/ (root)`.
 - **Netlify Drop**: arrastra la carpeta a https://app.netlify.com/drop
+- **Vercel**: importa el repo, sin configuración.
 
-Después de publicar, cambia en `index.html` las rutas de `og:image` y `og:url` por la URL completa (ej. `https://TU_USUARIO.github.io/boda-marco-fabiana/assets/og-imagen.png`) para que WhatsApp muestre la imagen.
+Después de publicar, cambia `og:image` y `og:url` en `index.html` por la URL completa para que WhatsApp muestre la imagen. WhatsApp guarda la vista previa la primera vez que alguien comparte el link: publica la versión final antes de mandarla.
 
-## Subir este repo a GitHub
-
-Crea un repo vacío en GitHub (sin README) y luego:
+## Subir a GitHub
 
 ```
 git remote add origin https://github.com/TU_USUARIO/boda-marco-fabiana.git
 git push -u origin main
 ```
 
-## Pendientes
+## Antes de compartir
 
-- [ ] Lugar y dirección reales de ceremonia y recepción
-- [ ] Horarios definitivos e itinerario
-- [ ] Número de WhatsApp para confirmaciones
-- [ ] Fecha límite para confirmar
-- [ ] Padres y padrinos (opcional)
-- [ ] Fotos en `assets/fotos/` y música en `assets/musica.mp3` (opcional)
-- [ ] Datos para regalos (opcional)
-- [ ] `notaEjemplo: false`
-- [ ] URL completa en `og:image` y `og:url` después de publicar
+- [ ] Lugar, dirección y horarios reales; `notaEjemplo: false`
+- [ ] Botones de Maps y Waze abren el lugar correcto
+- [ ] Confirmación de prueba llega a la hoja o a tu WhatsApp
+- [ ] Probada en un iPhone y en un Android
+- [ ] URL completa en `og:image` y `og:url`
+- [ ] Padres, fotos, música y datos de regalo (opcionales)
