@@ -54,7 +54,7 @@ Atajos útiles:
 
 ## Cambiar los datos
 
-Todo está en `js/config.js`. Lo que dejes vacío no se muestra. Cuando lugar y horas sean los reales, pon `notaEjemplo: false`.
+Todo está en `js/config.js`. Por ahora solo están definidos los nombres y la fecha: hora, lugares, itinerario, vestimenta, regalos y fecha límite salen como "Por definir" hasta que los llenes. Sin hora, el botón de calendario guarda el día completo.
 
 Si cambias nombres o fecha, cambia también el `<title>` y las etiquetas `og:` de `index.html`.
 
@@ -92,7 +92,7 @@ git push -u origin main
 
 ## Antes de compartir
 
-- [ ] Lugar, dirección y horarios reales; `notaEjemplo: false`
+- [ ] Hora, lugares (con links de Maps/Waze), itinerario, vestimenta, regalos y fecha límite
 - [ ] Botones de Maps y Waze abren el lugar correcto
 - [ ] Confirmación de prueba llega a la hoja o a tu WhatsApp
 - [ ] Probada en un iPhone y en un Android

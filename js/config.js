@@ -12,16 +12,22 @@ window.BODA = {
     ella: []
   },
 
-  // Inicio y fin del evento (hora de Lima = -05:00): cuenta regresiva y calendario.
-  fecha: "2030-12-07T11:30:00-05:00",
-  fin:   "2030-12-07T20:00:00-05:00",
+  // Día de la boda (hora de Lima = -05:00). Se usa para la cuenta regresiva y el calendario.
+  fecha: "2030-12-07T00:00:00-05:00",
   fechaTexto: "Sábado 7 de diciembre de 2030",
-  horaTexto: "11:30 de la mañana",
   fechaCorta: "07 · 12 · 2030",
-  ciudad: "Lima, Perú",
 
-  // Aviso pequeño de "vista previa". Ponlo en false cuando lugar y horas sean los reales.
-  notaEjemplo: true,
+  // Hora de inicio y fin. Vacío = "Hora por definir" y el calendario guarda el día completo.
+  // Cuando la tengas: hora: "2030-12-07T11:30:00-05:00", fin: "2030-12-07T20:00:00-05:00", horaTexto: "11:30 de la mañana"
+  hora: "",
+  fin: "",
+  horaTexto: "",
+
+  // Lo que se muestra en lugar de un dato que todavía no está definido
+  porDefinir: "Por definir",
+
+  // Franja de "vista previa". Déjalo en false: ya no hay datos de ejemplo.
+  notaEjemplo: false,
 
   textos: {
     bienvenida: "¡Tienes una invitación!",
@@ -40,60 +46,51 @@ window.BODA = {
     // { fecha: "Setiembre 2026", titulo: "La propuesta", texto: "Le preparé una página web con nuestras fotos..." },
   ],
 
+  // Lugares. Lo que quede vacío sale como "Por definir"; los botones de mapa solo aparecen si hay link.
   ceremonia: {
     titulo: "Ceremonia",
-    hora: "11:30 a. m.",
-    lugar: "Casa hacienda en Cieneguilla",
-    direccion: "Cieneguilla, Lima",
-    mapa: "https://www.google.com/maps/search/?api=1&query=Cieneguilla%2C%20Lima",
-    waze: "https://waze.com/ul?q=Cieneguilla%2C%20Lima"
+    hora: "",
+    lugar: "",
+    direccion: "",
+    mapa: "",   // ej: "https://maps.app.goo.gl/..."
+    waze: ""    // ej: "https://waze.com/ul?q=..."
   },
   recepcion: {
     titulo: "Recepción",
-    hora: "1:30 p. m.",
-    lugar: "Almuerzo bajo el molle",
-    direccion: "En el jardín de la misma casa hacienda",
+    hora: "",
+    lugar: "",
+    direccion: "",
     mapa: "",
     waze: ""
   },
 
+  // Itinerario. Vacío = "Pronto compartiremos el itinerario".
   // Íconos: sol, anillos, copas, cubiertos, musica, corazon, camara
   itinerario: [
-    { hora: "11:00", titulo: "Llegada",            detalle: "Limonada de bienvenida en el jardín", icono: "sol" },
-    { hora: "11:30", titulo: "Ceremonia",          detalle: "Al aire libre, bajo el arco de flores", icono: "anillos" },
-    { hora: "12:30", titulo: "Brindis y fotos",    detalle: "Abrazos, risas y muchas fotos",        icono: "copas" },
-    { hora: "13:30", titulo: "Almuerzo campestre", detalle: "Mesa larga y sobremesa sin apuro",     icono: "cubiertos" },
-    { hora: "15:30", titulo: "Fiesta",             detalle: "A bailar hasta que caiga el sol",      icono: "musica" },
-    { hora: "20:00", titulo: "Despedida",          detalle: "Gracias por quedarte hasta el final",  icono: "corazon" }
+    // { hora: "11:30", titulo: "Ceremonia", detalle: "Bajo el arco de flores", icono: "anillos" },
   ],
 
+  // Código de vestimenta. Vacío = "Por definir".
   vestimenta: {
-    titulo: "Campestre elegante",
-    detalle: "Es de día y al aire libre: telas ligeras y colores alegres de primavera.",
+    titulo: "",
+    detalle: "",
     tips: [
-      "Taco ancho o zapato cómodo: la ceremonia es sobre césped",
-      "Lentes de sol y bloqueador, que el sol de diciembre pega",
-      "El blanco se lo dejamos a la novia"
+      // "Taco ancho o zapato cómodo: la ceremonia es sobre césped",
     ],
     paleta: [
-      { nombre: "Rosa",     color: "#ffb3c7" },
-      { nombre: "Durazno",  color: "#ffc59e" },
-      { nombre: "Amarillo", color: "#ffe28a" },
-      { nombre: "Menta",    color: "#b6e8c0" },
-      { nombre: "Celeste",  color: "#a9dcff" },
-      { nombre: "Lila",     color: "#d6c4ff" }
+      // { nombre: "Rosa", color: "#ffb3c7" },
     ]
   },
 
   regalos: {
-    texto: "Tu compañía es nuestro mejor regalo. Si deseas tener un detalle con nosotros, el día de la boda habrá una cajita para sobres.",
+    texto: "",   // vacío = "Pronto te contaremos los detalles."
     datos: [
       // { etiqueta: "Yape / Plin", valor: "999 999 999" },
     ]
   },
 
   rsvp: {
-    fechaLimite: "7 de noviembre de 2030",
+    fechaLimite: "",   // ej: "7 de noviembre de 2030". Vacío = "La fecha límite está por definir".
     maxPersonas: 4,                 // máximo cuando el link no trae ?pases=
     preguntarRestricciones: true,   // pregunta por alergias o comida especial
     // Guardar respuestas en una hoja de Google (ver docs/RSVP-GOOGLE-SHEETS.md).

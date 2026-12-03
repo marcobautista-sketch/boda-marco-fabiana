@@ -438,3 +438,4 @@ input[type=text]:focus,textarea:focus{outline:none;border-color:var(--rosa);back
   .hierve,.globo,.loco .lt,.m-el,.m-ella,.m-brazo-el,.m-brazo-ella,.m-cabeza-el,.m-cabeza-ella,.bandera{animation:none}
   .florece .pareja-portada,.florece .nota-fecha,.florece .garabato{animation:none;opacity:1;transform:none}
 }
+.paleta:empty,.consejos:empty,.linea:empty{display:none}

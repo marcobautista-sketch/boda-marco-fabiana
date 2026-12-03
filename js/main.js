@@ -21,10 +21,13 @@
   if (vistaOG) raiz.classList.add('og');
 
   /* ---------- Textos desde config.js ---------- */
+  const PD = C.porDefinir || 'Por definir';
   document.querySelectorAll('[data-c]').forEach(el => {
     const v = get(el.dataset.c);
     if (v) el.textContent = v;
+    else if (el.dataset.pd) el.textContent = el.dataset.pd;
   });
+  if (C.rsvp?.fechaLimite) $('#limite').textContent = `Confírmanos antes del ${C.rsvp.fechaLimite}.`;
   document.title = `Boda ${N.el} y ${N.ella}`;
   if (C.notaEjemplo) $('#aviso').hidden = false;
 
@@ -435,12 +438,12 @@
     }
 
     // Lugares
-    const lugar = (l, vin) => !l || !l.lugar ? '' : `
+    const lugar = (l, vin) => !l ? '' : `
       <article class="lugar">
         <img class="vineta" data-arte="vineta:${vin}" alt="">
         <p class="lugar-et">${esc(l.titulo)}</p>
-        ${l.hora ? `<p class="lugar-hora">${esc(l.hora)}</p>` : ''}
-        <p class="lugar-nombre">${esc(l.lugar)}</p>
+        <p class="lugar-hora">${esc(l.hora || 'Hora por definir')}</p>
+        <p class="lugar-nombre">${esc(l.lugar || 'Lugar por definir')}</p>
         ${l.direccion ? `<p class="lugar-dir">${esc(l.direccion)}</p>` : ''}
         <div class="botones">
           ${enlace(l.mapa) ? `<a class="btn" href="${enlace(l.mapa)}" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg>Google Maps</a>` : ''}
@@ -452,7 +455,7 @@
     // Itinerario
     const iconos = ['sol', 'anillos', 'copas', 'cubiertos', 'musica', 'corazon', 'camara'];
     const itin = (C.itinerario || []).filter(p => p && p.titulo);
-    if (!itin.length) $('#dia').hidden = true;
+    $('#dia-pendiente').hidden = itin.length > 0;
     $('#linea').innerHTML = itin.map((p, i) => {
       const h = hora12(p.hora);
       return `<li class="paso">
@@ -486,14 +489,14 @@
       ul.innerHTML = datos.map((d, i) => `<li><span>${esc(d.etiqueta)}</span><strong>${esc(d.valor)}</strong><button class="btn" type="button" data-copiar="${i}" data-t="Copiar">Copiar</button></li>`).join('');
       ul.addEventListener('click', e => { const b = e.target.closest('[data-copiar]'); if (b) copiar(String(datos[b.dataset.copiar].valor), b); });
     }
-    if (!C.regalos?.texto && !datos.length) $('#regalos').hidden = true;
 
     pintar(hoja);
   }
 
   /* ---------- Cuenta regresiva ---------- */
-  const meta = new Date(C.fecha);
-  const fin = C.fin ? new Date(C.fin) : new Date(meta.getTime() + 8 * 36e5);
+  const conHora = Boolean(C.hora);
+  const meta = new Date(C.hora || C.fecha);
+  const fin = C.fin ? new Date(C.fin) : new Date(meta.getTime() + (conHora ? 8 : 24) * 36e5);
   const celdas = ['dias', 'horas', 'min', 'seg'].map(k => $('#c-' + k));
   let reloj = 0;
   const tick = () => {
@@ -519,11 +522,16 @@
     const titulo = `Boda de ${N.el} y ${N.ella}`;
     const sitio = [C.ceremonia?.lugar, C.ceremonia?.direccion].filter(Boolean).join(', ');
     const pagina = location.protocol.startsWith('http') ? location.href.split(/[?#]/)[0] : '';
+    // Sin hora definida, el evento es de día completo (fecha local de Lima)
+    const dia = d => { const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d); return p.replace(/-/g, ''); };
+    const sig = d => dia(new Date(d.getTime() + 24 * 36e5));
+    const rango = conHora ? `${utc(meta)}/${utc(fin)}` : `${dia(meta)}/${sig(meta)}`;
     const g = new URL('https://calendar.google.com/calendar/render');
-    g.search = new URLSearchParams({ action: 'TEMPLATE', text: titulo, dates: `${utc(meta)}/${utc(fin)}`, details: pagina, location: sitio });
+    g.search = new URLSearchParams({ action: 'TEMPLATE', text: titulo, dates: rango, details: pagina, location: sitio });
     $('#cal-google').href = g.toString();
     const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Invitacion de boda//ES', 'BEGIN:VEVENT',
-      `UID:boda-${utc(meta)}@invitacion`, `DTSTAMP:${utc(new Date())}`, `DTSTART:${utc(meta)}`, `DTEND:${utc(fin)}`,
+      `UID:boda-${dia(meta)}@invitacion`, `DTSTAMP:${utc(new Date())}`,
+      ...(conHora ? [`DTSTART:${utc(meta)}`, `DTEND:${utc(fin)}`] : [`DTSTART;VALUE=DATE:${dia(meta)}`, `DTEND;VALUE=DATE:${sig(meta)}`]),
       `SUMMARY:${titulo}`, `LOCATION:${sitio.replace(/([,;])/g, '\\$1')}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
     $('#cal-ics').href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics);
   }
