@@ -15,7 +15,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Jost:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Gochi+Hand&family=Great+Vibes&family=Jost:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,400;1,500&display=swap">
 <link rel="stylesheet" href="css/estilos.css">
 </head>
 <body>
@@ -39,6 +39,18 @@
   <symbol id="i-pin" viewBox="0 0 32 32"><path d="M16 28s-8-8.3-8-14a8 8 0 0 1 16 0c0 5.7-8 14-8 14z"/><circle cx="16" cy="14" r="3"/></symbol>
   <symbol id="i-calendario" viewBox="0 0 32 32"><path d="M6 8h20v18H6zM6 13h20M11 5v5M21 5v5"/></symbol>
   <symbol id="i-whatsapp" viewBox="0 0 32 32"><path d="M6 26l1.6-5A10 10 0 1 1 11 24.4z"/><path d="M12.5 11.5c0 4.5 3.5 8 8 8l1.5-2-3-1.5-1 1.2c-1.6-.7-2.7-1.8-3.4-3.4l1.2-1-1.5-3z"/></symbol>
+  <!-- Línea que tiembla (tres cuadros, como animación cuadro a cuadro) -->
+  <filter id="hv1" x="-8%" y="-8%" width="116%" height="116%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="2" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="3" xChannelSelector="R" yChannelSelector="G"/></filter>
+  <filter id="hv2" x="-8%" y="-8%" width="116%" height="116%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="3" xChannelSelector="R" yChannelSelector="G"/></filter>
+  <filter id="hv3" x="-8%" y="-8%" width="116%" height="116%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="13" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="3" xChannelSelector="R" yChannelSelector="G"/></filter>
+  <!-- Papeles estampados para el collage -->
+  <pattern id="p-lunares" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#ffd3df"/><circle cx="2" cy="2" r="1.3" fill="#ff5c8a"/><circle cx="6" cy="6" r="1.3" fill="#ff5c8a"/></pattern>
+  <pattern id="p-rayas" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#d6eefd"/><rect width="1.8" height="6" fill="#7cc8ff"/></pattern>
+  <pattern id="p-cuadros" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#fff"/><rect width="5" height="10" fill="#8fd47a" opacity=".55"/><rect width="10" height="5" fill="#8fd47a" opacity=".55"/></pattern>
+  <pattern id="p-flores" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#fffdf8"/><circle cx="3" cy="3" r="1.7" fill="#ff8fb0"/><circle cx="9" cy="9" r="1.7" fill="#ffd23f"/><circle cx="9" cy="3" r=".9" fill="#7cc8ff"/><circle cx="3" cy="9" r=".9" fill="#3bb273"/></pattern>
+  <pattern id="p-sol" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#ffe594"/><path d="M-1 9L9-1" stroke="#ffb020" stroke-width="1.6"/></pattern>
+  <pattern id="p-coral" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#ffd2c2"/><circle cx="4.5" cy="4.5" r="2" fill="#ff8a6b"/></pattern>
+  <pattern id="p-encaje" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#fff" fill-opacity=".8"/><circle cx="3" cy="3" r=".9" fill="#f1cbd8"/></pattern>
   <symbol id="destello" viewBox="-8 -8 16 16"><path d="M0-7.5C.8-1.6 1.6-.8 7.5 0 1.6.8.8 1.6 0 7.5-.8 1.6-1.6.8-7.5 0-1.6-.8-.8-1.6 0-7.5Z"/></symbol>
 </svg>
 
@@ -50,9 +62,10 @@
   <img class="esq-mantel esq-a" data-arte="esquina:3" alt="">
   <img class="esq-mantel esq-b" data-arte="esquina:9" alt="">
   <div class="flotan" id="flotan" aria-hidden="true"></div>
+  <div class="banderines ban-portada" aria-hidden="true"></div>
   <div class="vuelo" id="vuelo" aria-hidden="true"></div>
 
-  <p class="bienvenida fuera-sobre"><span data-c="textos.bienvenida">Tienes una invitación</span></p>
+  <p class="bienvenida fuera-sobre loco" data-c="textos.bienvenida">¡Tienes una invitación!</p>
 
   <div class="escenario" id="escenario">
     <div class="sobre-atras pieza" aria-hidden="true">
@@ -123,6 +136,20 @@
 
     <div class="lacre pieza" id="lacre" aria-hidden="true"></div>
 
+    <div class="nota-sobre fuera-sobre" aria-hidden="true">
+      <span class="loco">¡ábreme!</span>
+      <svg class="flecha hierve" viewBox="0 0 80 70"><path d="M70 6C58 30 34 30 22 54" fill="none" stroke="#2b2b2b" stroke-width="2.4" stroke-linecap="round"/><path d="M14 44L21 56L33 51" fill="none" stroke="#2b2b2b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="garabatos" id="garabatos" aria-hidden="true"></div>
+    <div class="pareja-portada" aria-hidden="true">
+      <p class="globo"><span class="loco">¡Nos casamos!</span></p>
+      <div class="munecos-caja" data-munecos></div>
+    </div>
+    <div class="nota-fecha" aria-hidden="true">
+      <span class="loco">¡guarda la fecha!</span>
+      <svg class="flecha hierve" viewBox="0 0 90 50"><path d="M6 10C30 4 56 14 74 34" fill="none" stroke="#2b2b2b" stroke-width="2.4" stroke-linecap="round"/><path d="M62 34L76 38L76 24" fill="none" stroke="#2b2b2b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+
     <button class="toque" id="abrir" type="button">
       <span class="sr">Abrir la invitación</span>
     </button>
@@ -130,7 +157,7 @@
 
   <p class="pista fuera-sobre" data-c="textos.pista">Toca el sello para abrir</p>
   <a class="bajar" href="#nosotros" hidden>
-    <span>Desliza para ver más</span>
+    <span class="loco">desliza para ver más</span>
     <svg viewBox="0 0 20 30" width="14" height="22" aria-hidden="true"><path d="M10 2V26M3 19L10 27L17 19" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
   </a>
 </section>
@@ -143,9 +170,15 @@
     <p class="kicker">con todo nuestro amor</p>
     <h2 class="titulo">Nos casamos</h2>
     <svg class="fili" aria-hidden="true"><use href="#filigrana"/></svg>
+    <div class="carta-fila">
+    <div class="pareja-seccion" aria-hidden="true">
+      <p class="globo"><span class="loco">¡hola! ¡nos casamos!</span></p>
+      <div class="munecos-caja" data-munecos></div>
+    </div>
     <div class="carta">
       <div class="mensaje" id="mensaje"></div>
       <p class="firma"><span>Con amor,</span><span class="firma-nombres"><span data-c="novios.el">Marco</span> &amp; <span data-c="novios.ella">Fabiana</span></span></p>
+    </div>
     </div>
     <div class="padres" id="padres" hidden></div>
   </section>
@@ -220,12 +253,17 @@
   </section>
 
   <section class="banda b-cielo" id="confirmar">
+    <div class="banderines ban-seccion" aria-hidden="true"></div>
     <img class="flor-esq fe-izq" data-arte="esquina:45:0" alt="">
     <p class="kicker">¿vienes?</p>
     <h2 class="titulo">Confirma tu asistencia</h2>
     <svg class="fili" aria-hidden="true"><use href="#filigrana"/></svg>
     <p class="texto-centro">Confírmanos antes del <span data-c="rsvp.fechaLimite">7 de noviembre de 2030</span>.</p>
     <p class="reserva" id="reserva" hidden></p>
+    <div class="pareja-seccion pareja-chica" aria-hidden="true">
+      <p class="globo"><span class="loco">¡te esperamos!</span></p>
+      <div class="munecos-caja" data-munecos></div>
+    </div>
 
     <form class="rsvp" id="rsvp" novalidate>
       <div class="campo">
@@ -278,7 +316,12 @@
     <p class="monograma cierre-mono" aria-hidden="true"><span data-c="novios.iniciales.0">M</span><svg class="mono-corazon"><use href="#corazon"/></svg><span data-c="novios.iniciales.1">F</span></p>
     <p class="cierre-fecha" data-c="fechaCorta">07 · 12 · 2030</p>
     <p class="hashtag" data-c="hashtag">#MarcoYFabiana2030</p>
-    <div class="panorama"><img data-arte="panorama" alt=""><div class="vuelo-cierre" id="vuelo-cierre"></div></div>
+    <div class="panorama"><img data-arte="panorama" alt=""><div class="vuelo-cierre" id="vuelo-cierre"></div>
+      <div class="pareja-prado" aria-hidden="true">
+        <p class="globo"><span class="loco">¡nos vemos en el campo!</span></p>
+        <div class="munecos-caja" data-munecos></div>
+      </div>
+    </div>
     <button class="otra-vez" id="otra-vez" type="button">Volver a abrir el sobre</button>
   </footer>
 </main>

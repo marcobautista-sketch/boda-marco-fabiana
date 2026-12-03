@@ -13,6 +13,7 @@ Web estática: HTML, CSS y JavaScript sin dependencias. No hay que instalar nada
 - Ilustración en acuarela hecha en SVG: novios bajo el arco de rosas, casa hacienda, molle, cerco, amapolas y prado. Nítida en cualquier pantalla y sin fotos pesadas
 - Rosas que florecen en las esquinas, pétalos que caen, mariposas en pareja, pájaros, destellos y parallax con el mouse
 - Tocar la tarjeta suelta corazones; al confirmar, también
+- Toques de animación estilo collage: los novios como muñecos de papel que saludan, globos de diálogo, letras de colores recortadas, garabatos y banderines de papel estampado que se mueven cuadro a cuadro
 - Carta de los novios firmada, cuenta regresiva con corazón que late, sección opcional "Nuestra historia"
 - Cuenta regresiva en coronas de hojas
 - Ceremonia y recepción con viñetas, botones de Google Maps, Waze y agendar (Google, Apple, Outlook)

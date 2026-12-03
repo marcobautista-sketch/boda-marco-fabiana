@@ -104,6 +104,99 @@
   };
   $('#lacre').innerHTML = `<img class="ramita-lacre" data-arte="ramitaLacre" alt=""><div class="sello-entero">${lacre()}</div><div class="sello-medio sello-i">${lacre('i')}</div><div class="sello-medio sello-d">${lacre('d')}</div>`;
 
+  /* ---------- Toques collage: muñecos de papel, letras de colores, garabatos y banderines ---------- */
+  const TINTA = '#2b2b2b';
+  const munecos = () => `<svg viewBox="0 0 200 200" class="hierve" aria-hidden="true">
+    <ellipse cx="100" cy="189" rx="82" ry="6" fill="#000" opacity=".08"/>
+    <g class="m-ella">
+      <path d="M150 54C170 72 177 120 169 170L151 172C157 130 151 92 141 62Z" fill="url(#p-encaje)" stroke="${TINTA}" stroke-width="1"/>
+      <path d="M114 68C112 44 128 37 140 38C156 39 166 51 163 72C162 88 166 98 160 104L118 104C112 96 115 84 114 68Z" fill="#8a5a3a" stroke="${TINTA}" stroke-width="1.3"/>
+      <path d="M124 116Q138 110 152 116L178 180Q138 192 98 180Z" fill="url(#p-flores)" stroke="${TINTA}" stroke-width="1.5"/>
+      <path d="M126 98Q138 92 150 98L152 120Q138 125 124 120Z" fill="#fffdf8" stroke="${TINTA}" stroke-width="1.5"/>
+      <ellipse cx="127" cy="186" rx="6.5" ry="3.2" fill="#ff8fb0" stroke="${TINTA}" stroke-width="1"/>
+      <ellipse cx="149" cy="186" rx="6.5" ry="3.2" fill="#ff8fb0" stroke="${TINTA}" stroke-width="1"/>
+      <path d="M127 103L105 128" stroke="${TINTA}" stroke-width="2.3" stroke-linecap="round"/>
+      <g class="m-brazo-ella">
+        <path d="M149 103L170 80" stroke="${TINTA}" stroke-width="2.3" stroke-linecap="round"/>
+        <path d="M167 80l-4-8M171 78l1-9M174 81l7-5" stroke="#3bb273" stroke-width="1.8" stroke-linecap="round"/>
+        <circle cx="165" cy="70" r="5" fill="#ff5c8a" stroke="${TINTA}" stroke-width="1"/>
+        <circle cx="175" cy="70" r="4.6" fill="#ffd23f" stroke="${TINTA}" stroke-width="1"/>
+        <circle cx="170" cy="63" r="4.8" fill="#ff9f43" stroke="${TINTA}" stroke-width="1"/>
+      </g>
+      <g class="m-cabeza-ella">
+        <circle cx="138" cy="67" r="22" fill="#f8d9c4" stroke="${TINTA}" stroke-width="1.5"/>
+        <path d="M116 64C117 47 129 41 141 43C153 44 160 53 160 64C152 55 141 51 131 53C124 55 120 59 116 64Z" fill="#8a5a3a" stroke="${TINTA}" stroke-width="1.2"/>
+        <circle cx="131" cy="69" r="1.8" fill="${TINTA}"/><circle cx="146" cy="69" r="1.8" fill="${TINTA}"/>
+        <path d="M128.5 65.5l-2.2-2M148.5 65.5l2.2-2" stroke="${TINTA}" stroke-width="1" stroke-linecap="round"/>
+        <path d="M133.5 77q4.5 4.5 9 0" stroke="${TINTA}" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+        <circle cx="125" cy="76" r="3.8" fill="#ff8fb0" opacity=".7"/><circle cx="151" cy="76" r="3.8" fill="#ff8fb0" opacity=".7"/>
+        <g stroke="${TINTA}" stroke-width=".8"><circle cx="122" cy="51" r="3.3" fill="#ff8fb0"/><circle cx="129" cy="46" r="3.1" fill="#fffdf8"/><circle cx="137" cy="44" r="3.3" fill="#ffd23f"/><circle cx="145" cy="45" r="3.1" fill="#7cc8ff"/><circle cx="152" cy="49" r="3.3" fill="#ff8fb0"/></g>
+      </g>
+    </g>
+    <g class="m-el">
+      <path d="M52 138L52 181L60 181L61 144L64 144L65 181L73 181L72 138Z" fill="url(#p-rayas)" stroke="${TINTA}" stroke-width="1.3"/>
+      <ellipse cx="55" cy="184" rx="6.5" ry="3.2" fill="#8a6447" stroke="${TINTA}" stroke-width="1"/>
+      <ellipse cx="70" cy="184" rx="6.5" ry="3.2" fill="#8a6447" stroke="${TINTA}" stroke-width="1"/>
+      <path d="M44 100Q62 90 80 100L84 142Q62 148 40 142Z" fill="url(#p-rayas)" stroke="${TINTA}" stroke-width="1.5"/>
+      <path d="M56 96L62 113L68 96Z" fill="#fff" stroke="${TINTA}" stroke-width="1"/>
+      <path d="M56 99L62 102.5L56 106ZM68 99L62 102.5L68 106Z" fill="url(#p-lunares)" stroke="${TINTA}" stroke-width=".9"/>
+      <circle cx="75" cy="110" r="3" fill="#ff5c8a" stroke="${TINTA}" stroke-width=".8"/>
+      <path d="M80 105L101 128" stroke="${TINTA}" stroke-width="2.3" stroke-linecap="round"/>
+      <circle cx="103" cy="129" r="3.6" fill="#f8d9c4" stroke="${TINTA}" stroke-width="1"/>
+      <g class="m-brazo-el">
+        <path d="M45 105L26 79" stroke="${TINTA}" stroke-width="2.3" stroke-linecap="round"/>
+        <circle cx="25" cy="77" r="3.6" fill="#f8d9c4" stroke="${TINTA}" stroke-width="1"/>
+      </g>
+      <g class="m-cabeza-el">
+        <circle cx="62" cy="65" r="22" fill="#f8d9c4" stroke="${TINTA}" stroke-width="1.5"/>
+        <path d="M40 61C40 45 52 39 64 40C76 41 84 49 84 59L80 55L76 59L72 52L66 57L60 50L54 57L48 52L44 59Z" fill="#5c3c28" stroke="${TINTA}" stroke-width="1.2" stroke-linejoin="round"/>
+        <circle cx="55" cy="69" r="1.8" fill="${TINTA}"/><circle cx="70" cy="69" r="1.8" fill="${TINTA}"/>
+        <path d="M57.5 77q4.5 4.5 9 0" stroke="${TINTA}" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+        <circle cx="49" cy="76" r="3.8" fill="#ff8fb0" opacity=".6"/><circle cx="75" cy="76" r="3.8" fill="#ff8fb0" opacity=".6"/>
+      </g>
+    </g>
+  </svg>`;
+  document.querySelectorAll('[data-munecos]').forEach(el => { el.innerHTML = munecos(); });
+
+  // Letras de colores recortadas, cada una con su tamaño, giro y temblor
+  const COLORES_LOCOS = ['#e63973', '#1f8fe0', '#f07d00', '#2a9d55', '#8a4fd8', '#d63a3a'];
+  document.querySelectorAll('.loco').forEach((el, n) => {
+    const texto = el.textContent.trim();
+    const r = A.azar(40 + n * 3);
+    el.setAttribute('aria-label', texto);
+    el.innerHTML = texto.split(' ').map(palabra => `<span class="palabra" aria-hidden="true">${[...palabra].map(ch =>
+      `<span class="lt f${r() < 0.4 ? 1 : 0}" style="--c:${COLORES_LOCOS[Math.floor(r() * COLORES_LOCOS.length)]};--g:${((r() - 0.5) * 14).toFixed(1)}deg;--y:${((r() - 0.5) * 0.14).toFixed(2)}em;--e:${(0.88 + r() * 0.3).toFixed(2)};--dl:${(-r() * 0.9).toFixed(2)}s">${esc(ch)}</span>`).join('')}</span>`).join(' ');
+  });
+
+  // Garabatos alrededor de la tarjeta (aparecen al abrir)
+  {
+    const g = {
+      estrella: c => `<svg viewBox="0 0 40 40"><path d="M20 3L24.5 15L37 15.5L27 23.5L31 36L20 28.5L9 36L13 23.5L3 15.5L15.5 15Z" fill="${c}" stroke="${TINTA}" stroke-width="1.6" stroke-linejoin="round"/></svg>`,
+      corazon: c => `<svg viewBox="0 0 40 36"><path d="M20 33C9 25 3 19 3 11.5 3 6 7 2.5 12 2.5c3.4 0 6.2 1.8 8 4.6C21.8 4.3 24.6 2.5 28 2.5c5 0 9 3.5 9 9 0 7.5-6 13.5-17 21.5Z" fill="${c}" stroke="${TINTA}" stroke-width="1.6"/></svg>`,
+      flor: c => `<svg viewBox="0 0 40 40"><g fill="${c}" stroke="${TINTA}" stroke-width="1.4">${[0, 72, 144, 216, 288].map(a => `<circle cx="20" cy="10" r="7" transform="rotate(${a} 20 20)"/>`).join('')}</g><circle cx="20" cy="20" r="5" fill="#ffd23f" stroke="${TINTA}" stroke-width="1.4"/></svg>`,
+      espiral: () => `<svg viewBox="0 0 40 40"><path d="M20 20c0-3 4-3 4 0s-5 6-8 3-1-10 5-10 10 6 8 12-10 9-15 5" fill="none" stroke="${TINTA}" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+      rayitos: () => `<svg viewBox="0 0 40 40"><path d="M8 30L16 22M14 34L22 26M4 22L10 16" stroke="${TINTA}" stroke-width="2" stroke-linecap="round"/></svg>`
+    };
+    const lista = [
+      ['estrella', '#ffd23f', '-11%', '6%', 38, 0.9], ['corazon', '#ff5c8a', '103%', '18%', 34, 1.1], ['espiral', '', '-9%', '44%', 34, 1.3],
+      ['flor', '#7cc8ff', '102%', '50%', 36, 1.5], ['corazon', '#ff9f43', '-12%', '76%', 28, 1.7], ['estrella', '#b48dff', '104%', '84%', 30, 1.9], ['rayitos', '', '97%', '-3%', 30, 2.1]
+    ];
+    $('#garabatos').innerHTML = lista.map(([tipo, c, x, y, w, dl]) => `<span class="garabato hierve" style="left:${x};top:${y};--w:${w}px;--dl:${dl}s">${g[tipo](c)}</span>`).join('');
+  }
+
+  // Banderines de papel estampado
+  {
+    const papeles = ['p-lunares', 'p-rayas', 'p-sol', 'p-cuadros', 'p-coral', 'p-flores'];
+    const n = 21;
+    let flags = '';
+    for (let i = 0; i < n; i++) {
+      const t = (i + 0.5) / n, x = t * 1000, y = 8 + 4 * 34 * t * (1 - t);
+      flags += `<g class="bandera" style="--dl:${(-(i % 4) * 0.25).toFixed(2)}s"><path d="M${(x - 19).toFixed(1)} ${y.toFixed(1)}L${(x + 19).toFixed(1)} ${(y + 1).toFixed(1)}L${(x + 1).toFixed(1)} ${(y + 44).toFixed(1)}Z" fill="url(#${papeles[i % papeles.length]})" stroke="${TINTA}" stroke-width="1.4" stroke-linejoin="round"/></g>`;
+    }
+    const ban = `<svg viewBox="0 0 1000 70" preserveAspectRatio="xMidYMin slice" class="hierve"><path d="M-10 6Q500 82 1010 6" fill="none" stroke="${TINTA}" stroke-width="1.6"/>${flags}</svg>`;
+    document.querySelectorAll('.banderines').forEach(el => { el.innerHTML = ban; });
+  }
+
   pintar($('#inicio'));
 
   /* ---------- Mariposas ---------- */

@@ -61,7 +61,7 @@ a{color:inherit}
 }
 
 /* Escenario: capas de atrás hacia delante — fondo 1, tarjeta 2, bolsillo 3, solapa 4, lacre 5 */
-.escenario{position:relative;width:var(--env-w);aspect-ratio:5/7}
+.escenario{position:relative;z-index:2;width:var(--env-w);aspect-ratio:5/7}
 @media(hover:hover){
   .apertura:not(.abierta) .escenario{transition:transform .6s cubic-bezier(.22,1,.36,1)}
   .apertura:not(.abierta) .escenario:hover{transform:translateY(-5px) rotate(-.5deg)}
@@ -298,8 +298,8 @@ input[type=text]:focus,textarea:focus{outline:none;border-color:var(--rosa);back
 .cierre-mono{justify-content:center;margin-top:14px;font-size:46px}
 .cierre-fecha{margin-top:8px;font:600 18px var(--display);letter-spacing:.3em;font-feature-settings:"lnum" 1}
 .hashtag{margin-top:4px;color:var(--tenue)}
-.panorama{position:relative;margin:18px calc(-1 * clamp(20px,6vw,80px)) 0;aspect-ratio:1200/340;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 34%);mask-image:linear-gradient(to bottom,transparent 0,#000 34%)}
-.panorama img{display:block;width:100%;height:100%}
+.panorama{position:relative;margin:18px calc(-1 * clamp(20px,6vw,80px)) 0;aspect-ratio:1200/340}
+.panorama img{display:block;width:100%;height:100%;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 34%);mask-image:linear-gradient(to bottom,transparent 0,#000 34%)}
 .otra-vez{display:block;margin:0 auto;padding:16px 18px 28px;min-height:44px;border:0;background:none;color:var(--tenue);font:400 15px/1.2 var(--sans);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 
 /* Música */
@@ -335,6 +335,8 @@ input[type=text]:focus,textarea:focus{outline:none;border-color:var(--rosa);back
   .flor-esq{width:92px;top:-34px}
   .fe-izq{left:-26px}
   .fe-der{right:-26px}
+  .pareja-prado{width:74px}
+  .pareja-prado .globo{display:none}
 }
 
 /* Imagen para compartir (?vista=og) */
@@ -351,4 +353,88 @@ input[type=text]:focus,textarea:focus{outline:none;border-color:var(--rosa);back
   .pajaros,.flotan{display:none}
   .revela .banda>*,.revela .flor-esq,.revela .vineta,.revela .panorama img,.revela .linea::before{opacity:1;transform:none;clip-path:none;transition:none}
   .revela .fe-der{transform:scaleX(-1)}
+}
+
+/* =========================================================
+   Toques de animación en estilo collage
+   papel recortado con estampados, línea que tiembla cuadro a cuadro,
+   muñecos de papel de los novios y letras de colores hechas a mano
+   ========================================================= */
+.hierve{animation:hervir .45s step-end infinite}
+@keyframes hervir{0%{filter:url(#hv1)}33%{filter:url(#hv2)}66%{filter:url(#hv3)}}
+
+/* Letras collage */
+.loco{font-family:'Gochi Hand','Comic Sans MS',cursive;letter-spacing:.01em}
+.loco .palabra{display:inline-block;white-space:nowrap}
+.loco .lt{display:inline-block;color:var(--c);text-shadow:1px 1.5px 0 rgb(0 0 0 / .1);transform:translateY(var(--y)) rotate(var(--g)) scale(var(--e));animation:bailoteo .9s step-end var(--dl) infinite}
+.loco .f1{font-family:'Amatic SC','Gochi Hand',cursive;font-weight:700;font-size:1.22em;line-height:.9}
+@keyframes bailoteo{0%{transform:translateY(var(--y)) rotate(var(--g)) scale(var(--e))}50%{transform:translateY(calc(var(--y) * -1)) rotate(calc(var(--g) * -.6)) scale(var(--e))}}
+.bienvenida.loco{font-size:clamp(34px,5vw,52px);line-height:1.1}
+.kicker.loco{font-size:clamp(28px,3.6vw,38px);line-height:1.1}
+.bajar .loco{font-size:22px;letter-spacing:0;text-transform:none}
+
+/* Globos de diálogo */
+.globo{position:relative;display:inline-block;margin:0 0 14px;padding:6px 16px 8px;border:2px solid #2b2b2b;border-radius:22px 28px 20px 26px;background:#fff;font-size:24px;line-height:1.15;white-space:nowrap;animation:hervir .45s step-end infinite}
+.globo::after{content:"";position:absolute;left:30%;bottom:-11px;width:16px;height:16px;background:#fff;border-right:2px solid #2b2b2b;border-bottom:2px solid #2b2b2b;transform:skewX(-18deg) rotate(45deg)}
+
+/* Muñecos de papel */
+.munecos-caja svg{display:block;width:100%;height:auto;overflow:visible}
+.m-el,.m-ella{animation:saltito .8s step-end infinite}
+.m-ella{animation-delay:-.4s}
+@keyframes saltito{0%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.m-brazo-el,.m-brazo-ella,.m-cabeza-el,.m-cabeza-ella{transform-box:view-box}
+.m-brazo-el{transform-origin:45px 104px;animation:saludo-el .5s step-end infinite}
+.m-brazo-ella{transform-origin:149px 102px;animation:saludo-ella .6s step-end infinite}
+.m-cabeza-el{transform-origin:62px 88px;animation:ladeo 1.6s step-end infinite}
+.m-cabeza-ella{transform-origin:138px 90px;animation:ladeo 1.6s step-end -.8s infinite}
+@keyframes saludo-el{0%{transform:rotate(-14deg)}50%{transform:rotate(16deg)}}
+@keyframes saludo-ella{0%{transform:rotate(14deg)}50%{transform:rotate(-12deg)}}
+@keyframes ladeo{0%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+
+.pareja-portada,.pareja-seccion,.pareja-prado{display:flex;flex-direction:column;align-items:center}
+.pareja-portada{position:absolute;left:calc(100% + 26px);bottom:6%;z-index:7;width:190px;opacity:0;transform:scale(.2);transform-origin:50% 100%;pointer-events:none}
+.pareja-portada .munecos-caja{width:100%}
+.florece .pareja-portada{animation:asoma-papel .9s steps(5) .6s forwards}
+@keyframes asoma-papel{0%{opacity:0;transform:scale(.2) rotate(-8deg)}60%{opacity:1;transform:scale(1.08) rotate(4deg)}100%{opacity:1;transform:none}}
+.nota-fecha{position:absolute;right:calc(100% + 18px);top:58%;z-index:7;width:max-content;display:flex;flex-direction:column;align-items:flex-end;opacity:0;pointer-events:none}
+.nota-fecha .loco{font-size:28px;transform:rotate(-6deg)}
+.nota-fecha .flecha{width:90px;height:50px}
+.florece .nota-fecha{animation:asoma-papel .8s steps(4) 1.2s forwards}
+@media(max-width:999px){.pareja-portada,.nota-fecha{display:none}}
+
+.nota-sobre{position:absolute;left:58%;top:24%;z-index:6;display:flex;flex-direction:column;align-items:flex-start;pointer-events:none}
+.nota-sobre .loco{font-size:clamp(24px,6vw,32px);transform:rotate(-8deg);margin-left:10px}
+.nota-sobre .flecha{width:64px;height:56px;margin-top:-4px}
+.abierta .nota-sobre{display:none}
+
+.carta-fila{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:4px;max-width:900px;margin:0 auto}
+.carta-fila .pareja-seccion{width:min(200px,52vw)}
+.carta-fila .munecos-caja{width:100%}
+@media(min-width:860px){
+  .carta-fila{grid-template-columns:210px minmax(0,640px);align-items:center;gap:28px}
+  .carta-fila .pareja-seccion{width:210px}
+}
+.pareja-chica{width:150px;margin:18px auto 0}
+.pareja-chica .globo{font-size:22px}
+.pareja-chica+.rsvp{margin-top:4px}
+.pareja-prado{position:absolute;left:50%;bottom:6%;z-index:9;width:clamp(96px,14vw,160px);transform:translateX(-50%)}
+.pareja-prado .globo{font-size:clamp(16px,2vw,22px)}
+
+/* Garabatos alrededor de la tarjeta */
+.garabatos{position:absolute;inset:0;z-index:7;pointer-events:none}
+.garabato{position:absolute;width:var(--w,34px);opacity:0}
+.garabato svg{display:block;width:100%;height:auto;overflow:visible}
+.florece .garabato{animation:asoma-papel .7s steps(4) var(--dl,.8s) forwards}
+
+/* Banderines de papel */
+.banderines{position:absolute;left:0;right:0;top:0;height:clamp(54px,7vw,84px);pointer-events:none;z-index:1}
+.banderines svg{display:block;width:100%;height:100%;overflow:visible}
+.ban-portada{top:clamp(34px,5vh,48px)}
+.bandera{transform-box:fill-box;transform-origin:50% 0;animation:flamea 1s step-end var(--dl,0s) infinite}
+@keyframes flamea{0%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.ban-seccion{top:-6px}
+
+@media(prefers-reduced-motion:reduce){
+  .hierve,.globo,.loco .lt,.m-el,.m-ella,.m-brazo-el,.m-brazo-ella,.m-cabeza-el,.m-cabeza-ella,.bandera{animation:none}
+  .florece .pareja-portada,.florece .nota-fecha,.florece .garabato{animation:none;opacity:1;transform:none}
 }

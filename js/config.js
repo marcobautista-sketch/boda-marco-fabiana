@@ -24,7 +24,7 @@ window.BODA = {
   notaEjemplo: true,
 
   textos: {
-    bienvenida: "Tienes una invitación",
+    bienvenida: "¡Tienes una invitación!",
     pista: "Toca el sello para abrir",
     intro: "Con la alegría de nuestras familias",
     invitacion: "te invitamos a celebrar nuestro matrimonio",
