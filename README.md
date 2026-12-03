@@ -1,5 +1,7 @@
 # Invitación digital · Marco & Fabiana
 
+**En línea:** https://boda-marco-fabiana.vercel.app (Vercel publica solo cada cambio que se sube a `main`).
+
 Boda el **sábado 7 de diciembre de 2030**. Campo de día, romántico, moderno y lleno de color.
 
 La experiencia: el invitado ve un sobre rosa lacrado sobre un mantel de picnic, toca el sello, el lacre se parte, la solapa se abre en 3D, sale la tarjeta y caen pétalos y corazones. Los nombres se escriben solos, florecen rosas en las esquinas y la tarjeta queda de portada: los novios bajo el arco de rosas, mariposas en pareja, pájaros, destellos, nubes y flores que se mecen. Debajo, bandas de color con todos los detalles.
@@ -96,5 +98,4 @@ git push -u origin main
 - [ ] Botones de Maps y Waze abren el lugar correcto
 - [ ] Confirmación de prueba llega a la hoja o a tu WhatsApp
 - [ ] Probada en un iPhone y en un Android
-- [ ] URL completa en `og:image` y `og:url`
 - [ ] Padres, "Nuestra historia", fotos, música y datos de regalo (opcionales)
